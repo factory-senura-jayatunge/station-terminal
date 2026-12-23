@@ -74,7 +74,7 @@
     </StackPanel>
 
     <!-- Right: the station's workflow -->
-    <Border DockPanel.Dock="Right" Width="320" Background="White" BorderBrush="#B0BEC5" BorderThickness="1,0,0,0">
+    <Border DockPanel.Dock="Right" Width="280" Background="White" BorderBrush="#B0BEC5" BorderThickness="1,0,0,0">
       <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="Workflow" FontWeight="Bold" Margin="14,12,14,8" Foreground="#263238" />
         <ItemsControl ItemsSource="{Binding Steps}">
@@ -98,16 +98,20 @@
         <TextBlock DockPanel.Dock="Top" Text="{Binding ActivityTitle}" FontSize="28" FontWeight="SemiBold" Foreground="{Binding CentreForeground}" HorizontalAlignment="Center" Margin="0,16,0,4" />
         <TextBlock DockPanel.Dock="Top" Text="{Binding Prompt}" FontSize="20" Foreground="{Binding CentreForeground}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="24,0" />
 
-        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="12"
-                    Visibility="{Binding ShowScanInput, Converter={StaticResource Visible}}">
-          <TextBox x:Name="ScanBox" Width="440" FontSize="24" Padding="8,6" VerticalContentAlignment="Center"
+        <Grid DockPanel.Dock="Bottom" MaxWidth="640" Margin="12"
+              Visibility="{Binding ShowScanInput, Converter={StaticResource Visible}}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBox x:Name="ScanBox" FontSize="24" Padding="8,6" Margin="0,8" VerticalContentAlignment="Center"
                    Text="{Binding ScanText, UpdateSourceTrigger=PropertyChanged}">
             <TextBox.InputBindings>
               <KeyBinding Key="Return" Command="{Binding SubmitScanCommand}" />
             </TextBox.InputBindings>
           </TextBox>
-          <Button Content="Enter" Command="{Binding SubmitScanCommand}" Style="{StaticResource ActionButton}" />
-        </StackPanel>
+          <Button Grid.Column="1" Content="Enter" Command="{Binding SubmitScanCommand}" Style="{StaticResource ActionButton}" Margin="8,8,0,8" />
+        </Grid>
 
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="12"
                     Visibility="{Binding ShowConfirm, Converter={StaticResource Visible}}">
@@ -115,22 +119,24 @@
         </StackPanel>
 
         <Grid Margin="16">
-          <!-- Order detail -->
-          <ItemsControl ItemsSource="{Binding OrderFields}" Foreground="{Binding CentreForeground}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                        Visibility="{Binding ShowOrderDetail, Converter={StaticResource Visible}}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <Grid Margin="0,6">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="300" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding Label}" FontSize="28" />
-                  <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="28" FontWeight="SemiBold" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+          <!-- Order detail: shrinks to fit narrow screens, never grows -->
+          <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Visibility="{Binding ShowOrderDetail, Converter={StaticResource Visible}}">
+            <ItemsControl ItemsSource="{Binding OrderFields}" Foreground="{Binding CentreForeground}" Grid.IsSharedSizeScope="True">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid Margin="0,6">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Label}" FontSize="28" Margin="0,0,32,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="28" FontWeight="SemiBold" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Viewbox>
 
           <!-- Large text: downtime, NIO, result -->
           <TextBlock Text="{Binding BigText}" FontSize="46" FontWeight="Bold" Foreground="{Binding CentreForeground}"
@@ -140,12 +146,19 @@
           <!-- Visual check: defect list, grid over the part, marked defects -->
           <Grid Visibility="{Binding ShowVisualCheck, Converter={StaticResource Visible}}">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="230" />
+              <ColumnDefinition Width="210" />
               <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="230" />
             </Grid.ColumnDefinitions>
             <DockPanel>
               <TextBlock DockPanel.Dock="Top" Text="1. Choose a defect" FontWeight="Bold" Margin="0,0,0,6" />
+              <StackPanel DockPanel.Dock="Bottom">
+                <TextBlock Text="Marked defects" FontWeight="Bold" Margin="0,10,0,4" />
+                <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto">
+                  <ItemsControl ItemsSource="{Binding MarkedDefects}" FontSize="17" />
+                </ScrollViewer>
+                <Button Content="Part OK" Command="{Binding VisualOkCommand}" Style="{StaticResource ActionButton}" Background="#2E7D32" Margin="0,8,0,4" />
+                <Button Content="NIO" Command="{Binding VisualNioCommand}" Style="{StaticResource ActionButton}" Background="#C62828" Margin="0,4,0,0" />
+              </StackPanel>
               <ListBox ItemsSource="{Binding DefectCodes}" SelectedItem="{Binding SelectedDefect}" FontSize="18" />
             </DockPanel>
             <DockPanel Grid.Column="1" Margin="16,0">
@@ -171,14 +184,6 @@
                   </ItemsControl>
                 </Grid>
               </Viewbox>
-            </DockPanel>
-            <DockPanel Grid.Column="2">
-              <TextBlock DockPanel.Dock="Top" Text="Marked defects" FontWeight="Bold" Margin="0,0,0,6" />
-              <StackPanel DockPanel.Dock="Bottom">
-                <Button Content="Part OK" Command="{Binding VisualOkCommand}" Style="{StaticResource ActionButton}" Background="#2E7D32" Margin="0,6" />
-                <Button Content="NIO" Command="{Binding VisualNioCommand}" Style="{StaticResource ActionButton}" Background="#C62828" Margin="0,6" />
-              </StackPanel>
-              <ItemsControl ItemsSource="{Binding MarkedDefects}" FontSize="17" />
             </DockPanel>
           </Grid>
         </Grid>

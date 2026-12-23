@@ -83,7 +83,7 @@ dotnet test StationTerminal.sln                      # Windows: adds the net462 
 
 - **build** (Windows): restore and build the whole solution, WPF terminal included, then run the terminal's screenshot tour and upload the PNGs as the artifact `terminal-screenshots`.
 - **unit-tests** (Windows): all tests, the net462 server tests included, with SQL Server LocalDB; then the simulated cycles on Workflow Foundation.
-- **protected-paths** (Linux): fails a pull request that touches a protected path, unless it has the label `protected-paths-approved`.
+- **protected-paths** (Linux): fails a pull request that touches a protected path, unless it has the label `protected-paths-approved`. On a push to `main`, the label of the merged pull request counts.
 - **config-validation** (Linux): the net8.0 tests and `stationcheck validate --replay`. For each changed station file, the job summary shows its Mermaid diagram with the changes highlighted.
 
 ## Intake: issues, specs and pull requests

@@ -1,0 +1,28 @@
+name: Bug
+description: The terminal, a server or a station does something wrong.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: station
+    attributes:
+      label: Line and workplace
+      placeholder: "Front seats line 1, OP9000"
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What the operator did and what the terminal showed. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened
+    validations:
+      required: true
+  - type: input
+    id: order
+    attributes:
+      label: Work order or parts group
+      placeholder: "WO40012345-1563_FSL"

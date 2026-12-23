@@ -1,0 +1,240 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  build:
+    name: build
+    # Pinned: the net462 WPF build and the screenshot tour need a Windows image with .NET Framework 4.8.
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      # Runner network drops have failed checkout; its own retries cover about 40 s,
+      # so try twice more after longer pauses.
+      - name: Checkout
+        id: checkout1
+        uses: actions/checkout@v4
+        continue-on-error: true
+      - name: Wait before retrying checkout
+        if: steps.checkout1.outcome == 'failure'
+        run: sleep 45
+      - name: Checkout (retry 1)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@v4
+        continue-on-error: true
+      - name: Wait before retrying checkout again
+        if: steps.checkout1.outcome == 'failure' && steps.checkout2.outcome == 'failure'
+        run: sleep 90
+      - name: Checkout (retry 2)
+        if: steps.checkout1.outcome == 'failure' && steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore StationTerminal.sln
+      - name: Build the whole solution (WPF terminal included)
+        run: dotnet build StationTerminal.sln -c Release --no-restore
+      - name: Terminal screenshot tour (OP9000 and OP9100 simulated cycles)
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'terminal-screenshots'
+          $exe = 'src\StationTerminal.Terminal\bin\Release\net462\StationTerminal.Terminal.exe'
+          $tour = Start-Process -FilePath $exe -ArgumentList '--screenshots', $out, '--root', $PWD.Path -Wait -PassThru
+          if (Test-Path (Join-Path $out 'tour.log')) { Get-Content (Join-Path $out 'tour.log') }
+          Get-ChildItem $out -Filter *.png -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }
+          if ($tour.ExitCode -ne 0) { throw "The screenshot tour exited with $($tour.ExitCode)." }
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: terminal-screenshots
+          path: ${{ runner.temp }}/terminal-screenshots
+          if-no-files-found: warn
+
+  unit-tests:
+    name: unit-tests
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        id: checkout1
+        uses: actions/checkout@v4
+        continue-on-error: true
+      - name: Wait before retrying checkout
+        if: steps.checkout1.outcome == 'failure'
+        run: sleep 45
+      - name: Checkout (retry 1)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@v4
+        continue-on-error: true
+      - name: Wait before retrying checkout again
+        if: steps.checkout1.outcome == 'failure' && steps.checkout2.outcome == 'failure'
+        run: sleep 90
+      - name: Checkout (retry 2)
+        if: steps.checkout1.outcome == 'failure' && steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      # Without LocalDB the SQL Server tests are skipped, not failed; the log says which.
+      - name: Start SQL Server LocalDB
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          sqllocaldb start MSSQLLocalDB
+          if ($LASTEXITCODE -ne 0) { throw 'LocalDB did not start.' }
+          sqllocaldb info MSSQLLocalDB
+          'STATION_TERMINAL_TEST_SQL=Server=(localdb)\MSSQLLocalDB;Integrated Security=true' >> $env:GITHUB_ENV
+      - name: All tests (net8.0 and net462)
+        run: dotnet test StationTerminal.sln -c Release --logger "console;verbosity=normal"
+      - name: Simulated cycles on Workflow Foundation
+        run: src\StationTerminal.WorkflowServer\bin\Release\net462\StationTerminal.WorkflowServer.exe --replay
+
+  protected-paths:
+    name: protected-paths
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Commits and trees only: the check needs file names, not contents.
+      - name: Checkout
+        id: checkout1
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Wait before retrying checkout
+        if: steps.checkout1.outcome == 'failure'
+        run: sleep 45
+      - name: Checkout (retry 1)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Wait before retrying checkout again
+        if: steps.checkout1.outcome == 'failure' && steps.checkout2.outcome == 'failure'
+        run: sleep 90
+      - name: Checkout (retry 2)
+        if: steps.checkout1.outcome == 'failure' && steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Check that the PLC and database layers are untouched
+        env:
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'protected-paths-approved') }}
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            base="origin/$BASE_REF"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            base="$BEFORE"
+          else
+            base="HEAD~1"
+          fi
+          if .github/scripts/check-protected-paths.sh "$base" HEAD; then
+            exit 0
+          fi
+          if [ "$APPROVED" = "true" ]; then
+            echo "::warning::Protected paths changed, allowed by the label protected-paths-approved."
+            exit 0
+          fi
+          echo "::error::This change touches protected paths (PLC or database layer). See AGENTS.md."
+          exit 1
+
+  config-validation:
+    name: config-validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Full history: the diagrams compare each changed station with the base branch.
+      - name: Checkout
+        id: checkout1
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - name: Wait before retrying checkout
+        if: steps.checkout1.outcome == 'failure'
+        run: sleep 45
+      - name: Checkout (retry 1)
+        id: checkout2
+        if: steps.checkout1.outcome == 'failure'
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - name: Wait before retrying checkout again
+        if: steps.checkout1.outcome == 'failure' && steps.checkout2.outcome == 'failure'
+        run: sleep 90
+      - name: Checkout (retry 2)
+        if: steps.checkout1.outcome == 'failure' && steps.checkout2.outcome == 'failure'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Workflow tests (net8.0)
+        run: dotnet test tests/StationTerminal.Workflow.Tests -c Release
+      - name: Validate every station and replay its simulated cycles
+        run: dotnet run --project tools/StationTerminal.StationCheck -c Release -- validate --replay
+      - name: Diagrams of changed stations
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          stationcheck() { dotnet run --project tools/StationTerminal.StationCheck -c Release --no-build -- "$@"; }
+          base="$(git merge-base "origin/$BASE_REF" HEAD)"
+          changed="$(git diff --name-only "$base" HEAD -- 'config/stations/base/*.json')"
+          {
+            echo "## Station workflows changed by this pull request"
+            if [ -z "$changed" ]; then echo "No station file changed."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          for file in $changed; do
+            workplace="$(basename "$file" .json)"
+            if [ ! -f "$file" ]; then
+              echo "### $workplace: station file removed" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            if git cat-file -e "$base:$file" 2>/dev/null; then
+              before="$RUNNER_TEMP/$workplace.before.json"
+              git show "$base:$file" > "$before"
+              {
+                echo "### $workplace before"
+                stationcheck mermaid "$before"
+                echo "### $workplace after (added in green, changed in amber)"
+                stationcheck mermaid "$workplace" --base "$before"
+              } >> "$GITHUB_STEP_SUMMARY"
+            else
+              {
+                echo "### $workplace (new station)"
+                stationcheck mermaid "$workplace"
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done

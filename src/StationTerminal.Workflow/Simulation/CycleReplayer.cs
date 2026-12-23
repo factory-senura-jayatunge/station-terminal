@@ -78,6 +78,9 @@ namespace StationTerminal.Workflow.Simulation
         {
             var text = new StringBuilder();
             text.AppendLine(Station.Workplace + "  " + Station.Description + "  (revision " + Station.Revision.ToString(CultureInfo.InvariantCulture) + ")");
+            var traces = Cycles.SelectMany(c => c.Result.Steps).ToList();
+            var idWidth = Math.Max(28, traces.Select(t => t.StepId.Length + (t.Interrupt ? 14 : 0)).DefaultIfEmpty(0).Max());
+            var titleWidth = Math.Max(26, traces.Select(t => t.Title.Length).DefaultIfEmpty(0).Max());
             var number = 0;
             foreach (var cycle in Cycles)
             {
@@ -94,7 +97,7 @@ namespace StationTerminal.Workflow.Simulation
                     var skipped = trace.Status == StepStatus.Skipped;
                     var index = skipped ? "   " : (++step).ToString(CultureInfo.InvariantCulture).PadLeft(2) + ".";
                     var id = trace.StepId + (trace.Interrupt ? " (stop signal)" : string.Empty);
-                    text.AppendLine("    " + index + " " + id.PadRight(28) + " " + trace.Title.PadRight(26) + " "
+                    text.AppendLine("    " + index + " " + id.PadRight(idWidth) + " " + trace.Title.PadRight(titleWidth) + " "
                         + StatusText(trace.Status).PadRight(8) + " " + trace.Message);
                     foreach (var error in trace.OperatorErrors)
                     {

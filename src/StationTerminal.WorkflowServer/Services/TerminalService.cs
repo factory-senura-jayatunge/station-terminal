@@ -5,7 +5,7 @@ using StationTerminal.Contracts;
 
 namespace StationTerminal.WorkflowServer.Services
 {
-    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
+    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
     public sealed class TerminalService : ITerminalService
     {
         private readonly IProductionRepository repository;

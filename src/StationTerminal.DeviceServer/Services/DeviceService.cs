@@ -9,7 +9,9 @@ using StationTerminal.Workflow.Configuration;
 namespace StationTerminal.DeviceServer.Services
 {
     /// <summary>Serves each workplace's PLC tags by name over WCF.</summary>
-    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
+    // Without UseSynchronizationContext = false, a host opened on a UI or test-runner thread queues every call
+    // onto that thread's context, and a caller blocked on the same context deadlocks.
+    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
     public sealed class DeviceService : IDeviceService
     {
         private readonly Dictionary<string, Station> stations = new Dictionary<string, Station>(StringComparer.Ordinal);

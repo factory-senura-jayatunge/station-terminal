@@ -105,8 +105,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'LocalDB did not start.' }
           sqllocaldb info MSSQLLocalDB
           'STATION_TERMINAL_TEST_SQL=Server=(localdb)\MSSQLLocalDB;Integrated Security=true' >> $env:GITHUB_ENV
+      # A hung test fails after 5 minutes with a dump instead of running into the job timeout.
       - name: All tests (net8.0 and net462)
-        run: dotnet test StationTerminal.sln -c Release --logger "console;verbosity=normal"
+        run: dotnet test StationTerminal.sln -c Release --logger "console;verbosity=normal" --blame-hang-timeout 5m
       - name: Simulated cycles on Workflow Foundation
         run: src\StationTerminal.WorkflowServer\bin\Release\net462\StationTerminal.WorkflowServer.exe --replay
 

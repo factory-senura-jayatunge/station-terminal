@@ -56,6 +56,8 @@ namespace StationTerminal.Terminal
                         foreach (var cycle in simulation.Cycles)
                         {
                             number++;
+                            var worker = cycle.Worker ?? "B-1001";
+                            dispatcher.Invoke(() => viewModel.LoginLine = "Worker " + worker + "   |   demo mode, simulated PLC");
                             var terminal = new CapturingTerminal(new WpfOperatorTerminal(viewModel, dispatcher, CancellationToken.None), new ScriptedOperator(cycle), window, dispatcher, folder, workplace + "-cycle" + number);
                             var result = new StationRunner().RunCycle(station, terminal, new SimulatedDeviceGateway(station.PlcTags, cycle.Plc, cycle.AutoAck), repository, new SimulatedClock());
                             terminal.Capture("result");

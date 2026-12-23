@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The operator terminal (WPF). Builds on Windows; see README for running it in demo mode. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net462</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>StationTerminal.Terminal</RootNamespace>
+    <AssemblyName>StationTerminal.Terminal</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\StationTerminal.Contracts\StationTerminal.Contracts.csproj" />
+    <ProjectReference Include="..\StationTerminal.Workflow\StationTerminal.Workflow.csproj" />
+  </ItemGroup>
+</Project>

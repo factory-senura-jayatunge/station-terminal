@@ -1,0 +1,43 @@
+{
+  "type": "VisualCheck",
+  "title": "Visual check",
+  "description": "The operator inspects the part and marks each defect on a grid over the part image (rows A, B, C..., columns 1, 2, 3...). A marked defect makes the part NIO unless nioOnDefect is false.",
+  "requiresOrder": true,
+  "canReportNio": true,
+  "parameters": {
+    "prompt": {
+      "kind": "string",
+      "default": "Check the part and mark every defect",
+      "description": "Text shown above the part image."
+    },
+    "image": {
+      "kind": "string",
+      "required": true,
+      "description": "Name of the part image the grid is drawn over."
+    },
+    "gridRows": {
+      "kind": "int",
+      "default": 8,
+      "min": 1,
+      "max": 26,
+      "description": "Rows of the defect grid (A to Z at most)."
+    },
+    "gridColumns": {
+      "kind": "int",
+      "default": 6,
+      "min": 1,
+      "max": 20,
+      "description": "Columns of the defect grid."
+    },
+    "defects": {
+      "kind": "stringList",
+      "required": true,
+      "description": "Defect codes the operator can choose from, such as \"02 Wrinkle\"."
+    },
+    "nioOnDefect": {
+      "kind": "bool",
+      "default": true,
+      "description": "Whether a marked defect makes the part NIO. When false, defects are recorded and the cycle goes on."
+    }
+  }
+}

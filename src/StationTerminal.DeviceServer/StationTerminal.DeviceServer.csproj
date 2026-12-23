@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Device server: PLC communication for all terminals. This build simulates one PLC per
+       workplace with Modbus-style memory areas. Protected path: see .github/protected-paths.txt. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net462</TargetFramework>
+    <RootNamespace>StationTerminal.DeviceServer</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\StationTerminal.Contracts\StationTerminal.Contracts.csproj" />
+    <ProjectReference Include="..\StationTerminal.Workflow\StationTerminal.Workflow.csproj" />
+  </ItemGroup>
+</Project>

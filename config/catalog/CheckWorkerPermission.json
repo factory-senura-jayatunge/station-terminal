@@ -1,0 +1,24 @@
+{
+  "type": "CheckWorkerPermission",
+  "title": "Check worker permission",
+  "description": "The worker scans their badge; the cycle goes on only if the worker holds the permission.",
+  "parameters": {
+    "permission": {
+      "kind": "string",
+      "required": true,
+      "description": "Permission the worker needs, as stored in the worker database (for example quality-release)."
+    },
+    "prompt": {
+      "kind": "string",
+      "default": "Scan your badge",
+      "description": "Text shown while the terminal waits for the badge."
+    },
+    "maxAttempts": {
+      "kind": "int",
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "description": "Badges allowed before the cycle is aborted."
+    }
+  }
+}

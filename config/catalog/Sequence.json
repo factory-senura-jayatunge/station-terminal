@@ -1,0 +1,7 @@
+{
+  "type": "Sequence",
+  "title": "Sequence",
+  "description": "Groups activities so they run together, for example under one parts-group condition.",
+  "container": true,
+  "parameters": {}
+}

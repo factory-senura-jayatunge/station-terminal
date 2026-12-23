@@ -1,0 +1,39 @@
+name: Plant request
+description: A process expert asks for a change at a workplace, in their own words.
+title: "[Plant request] "
+labels: ["plant-request"]
+body:
+  - type: markdown
+    attributes:
+      value: Write it the way you would say it at the line. No code needed.
+  - type: input
+    id: station
+    attributes:
+      label: Line and workplace
+      placeholder: "Front seats line 1, OP9100"
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: Today
+      description: How the cycle works now, and what goes wrong.
+      placeholder: "Today: the operator releases the seat without looking at the cover."
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be different, for which parts, and for whom.
+      placeholder: "Goal: a visual check of the cover for leather seats before release."
+    validations:
+      required: true
+  - type: textarea
+    id: leave
+    attributes:
+      label: Leave as is
+      description: What must not change.
+      value: "Leave the code as is: change only the station's configuration."
+    validations:
+      required: true

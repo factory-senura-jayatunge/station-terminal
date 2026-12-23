@@ -1,0 +1,88 @@
+{
+  "workplace": "OP9500",
+  "description": "Front seats, end-of-line test",
+  "line": "Front seats, line 1",
+  "revision": 1,
+  "plcTags": {
+    "Stop": "coil:100",
+    "Release": "coil:101",
+    "ReleaseAck": "discrete:101",
+    "HeaterCurrent": "input:300"
+  },
+  "activities": [
+    {
+      "id": "scan-order",
+      "type": "ScanWorkOrder",
+      "parameters": {
+        "barcodePattern": "^WO[0-9]{8}-[0-9]{4}_FS[LR]$"
+      }
+    },
+    {
+      "id": "downtime",
+      "type": "DowntimeHandling",
+      "parameters": {
+        "stopTag": "Stop"
+      }
+    },
+    {
+      "id": "order-detail",
+      "type": "ShowOrderDetail",
+      "parameters": {
+        "fields": [
+          "sequenceNumber",
+          "partsGroup",
+          "model"
+        ]
+      }
+    },
+    {
+      "id": "heater-test",
+      "type": "Sequence",
+      "title": "Seat heater test",
+      "when": {
+        "partsGroup": [
+          "1564_FSL",
+          "1564_FSR"
+        ]
+      },
+      "activities": [
+        {
+          "id": "heater-current",
+          "type": "CheckPlcValue",
+          "title": "Heater current",
+          "parameters": {
+            "tag": "HeaterCurrent",
+            "min": 1800,
+            "max": 2600,
+            "unit": "mA"
+          }
+        },
+        {
+          "id": "unplug-heater",
+          "type": "ShowText",
+          "title": "Unplug test connector",
+          "parameters": {
+            "text": "Heater test passed. Unplug the test connector."
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-release",
+      "type": "CheckWorkerPermission",
+      "title": "Quality release",
+      "parameters": {
+        "permission": "quality-release"
+      }
+    },
+    {
+      "id": "release",
+      "type": "ReleasePart",
+      "title": "Release seat",
+      "parameters": {
+        "releaseTag": "Release",
+        "ackTag": "ReleaseAck"
+      }
+    }
+  ]
+}

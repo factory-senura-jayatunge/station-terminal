@@ -1,0 +1,28 @@
+{
+  "type": "CheckPlcValue",
+  "title": "Check PLC value",
+  "description": "Reads a measured value from the PLC (torque, current, pressure) and makes the part NIO when it is outside the limits.",
+  "requiresOrder": true,
+  "canReportNio": true,
+  "parameters": {
+    "tag": {
+      "kind": "tag",
+      "required": true,
+      "description": "PLC tag holding the measured value."
+    },
+    "min": {
+      "kind": "int",
+      "required": true,
+      "description": "Lowest value that is OK."
+    },
+    "max": {
+      "kind": "int",
+      "required": true,
+      "description": "Highest value that is OK."
+    },
+    "unit": {
+      "kind": "string",
+      "description": "Unit shown with the value."
+    }
+  }
+}

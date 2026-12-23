@@ -1,0 +1,17 @@
+{
+  "type": "ShowText",
+  "title": "Show text",
+  "description": "Shows an instruction to the operator.",
+  "parameters": {
+    "text": {
+      "kind": "string",
+      "required": true,
+      "description": "The instruction."
+    },
+    "requireConfirm": {
+      "kind": "bool",
+      "default": true,
+      "description": "Wait for the operator to confirm before going on."
+    }
+  }
+}

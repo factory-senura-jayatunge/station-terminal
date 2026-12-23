@@ -1,0 +1,19 @@
+<Project>
+  <!-- Shared by every project. Most projects target .NET Framework 4.6.2, like the production
+       system this repo stands in for; the reference-assembly package lets them build on Linux too. -->
+  <PropertyGroup>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Company>Station Terminal demo</Company>
+    <Product>Station Terminal</Product>
+    <Version>0.1.0</Version>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

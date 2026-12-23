@@ -1,0 +1,25 @@
+{
+  "type": "ScanWorkOrder",
+  "title": "Scan work order",
+  "description": "The operator scans the work order document. The barcode must match the station's pattern and exist in the database; later activities and conditions use this order.",
+  "providesOrder": true,
+  "parameters": {
+    "prompt": {
+      "kind": "string",
+      "default": "Scan the work order document",
+      "description": "Text shown while the terminal waits for the scan."
+    },
+    "barcodePattern": {
+      "kind": "regex",
+      "required": true,
+      "description": "Regular expression a work order barcode for this station must match."
+    },
+    "maxAttempts": {
+      "kind": "int",
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "description": "Wrong scans allowed before the cycle is aborted."
+    }
+  }
+}

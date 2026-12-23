@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Station configuration, validation, the activity runner and the simulator.
+       Targets net462 for the terminal and servers, and net8.0 so the same logic is
+       tested and validated on Linux. -->
+  <PropertyGroup>
+    <TargetFrameworks>net462;net8.0</TargetFrameworks>
+    <RootNamespace>StationTerminal.Workflow</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\StationTerminal.Common\StationTerminal.Common.csproj" />
+  </ItemGroup>
+</Project>

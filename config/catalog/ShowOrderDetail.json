@@ -1,0 +1,30 @@
+{
+  "type": "ShowOrderDetail",
+  "title": "Show order detail",
+  "description": "Shows the scanned order's details in the centre of the terminal.",
+  "requiresOrder": true,
+  "parameters": {
+    "fields": {
+      "kind": "choiceList",
+      "default": [
+        "sequenceNumber",
+        "productionNumber",
+        "needsTime",
+        "partsGroup"
+      ],
+      "values": [
+        "sequenceNumber",
+        "productionNumber",
+        "needsTime",
+        "partsGroup",
+        "model"
+      ],
+      "description": "Order fields to show, in this order."
+    },
+    "requireConfirm": {
+      "kind": "bool",
+      "default": false,
+      "description": "Wait for the operator to confirm the details before going on."
+    }
+  }
+}

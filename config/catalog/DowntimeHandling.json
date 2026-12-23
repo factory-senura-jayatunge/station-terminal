@@ -1,0 +1,35 @@
+{
+  "type": "DowntimeHandling",
+  "title": "Downtime handling",
+  "description": "Checks the PLC stop signal. When it is set, the terminal shows the downtime screen until a valid release code is entered. After this activity has run, a stop signal raised later in the cycle is handled before the next step.",
+  "maxPerStation": 1,
+  "parameters": {
+    "stopTag": {
+      "kind": "tag",
+      "required": true,
+      "description": "PLC tag that is non-zero while the station is stopped."
+    },
+    "text": {
+      "kind": "string",
+      "default": "Downtime STOP",
+      "description": "Text shown on the downtime screen."
+    },
+    "prompt": {
+      "kind": "string",
+      "default": "Enter the release code",
+      "description": "Text shown while the terminal waits for the release code."
+    },
+    "maxAttempts": {
+      "kind": "int",
+      "default": 5,
+      "min": 1,
+      "max": 20,
+      "description": "Wrong release codes allowed before the cycle is aborted."
+    },
+    "clearStopTag": {
+      "kind": "bool",
+      "default": true,
+      "description": "Reset the stop tag to 0 after a valid release code."
+    }
+  }
+}

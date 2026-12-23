@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Workflow server: runs station workflows on Windows Workflow Foundation and serves
+       production data to terminals over WCF. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net462</TargetFramework>
+    <RootNamespace>StationTerminal.WorkflowServer</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Activities" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\StationTerminal.Contracts\StationTerminal.Contracts.csproj" />
+    <ProjectReference Include="..\StationTerminal.Data\StationTerminal.Data.csproj" />
+    <ProjectReference Include="..\StationTerminal.Workflow\StationTerminal.Workflow.csproj" />
+  </ItemGroup>
+</Project>

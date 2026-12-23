@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Already on .NET 8, like the two .NET 8 projects in the production system.
+       Validates config/, replays simulated cycles and draws station workflows. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>stationcheck</AssemblyName>
+    <RootNamespace>StationTerminal.StationCheck</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\StationTerminal.Workflow\StationTerminal.Workflow.csproj" />
+  </ItemGroup>
+</Project>

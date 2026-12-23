@@ -1,0 +1,111 @@
+{
+  "workplace": "OP9100",
+  "orders": [
+    {
+      "barcode": "WO40022345-1563_FSR",
+      "sequenceNumber": "000000000004002001",
+      "productionNumber": "40022345",
+      "needsTime": "2026-12-23T06:10:30",
+      "partsGroup": "1563_FSR",
+      "model": "Front seat right, fabric"
+    },
+    {
+      "barcode": "WO40022346-1564_FSR",
+      "sequenceNumber": "000000000004002002",
+      "productionNumber": "40022346",
+      "needsTime": "2026-12-23T06:12:30",
+      "partsGroup": "1564_FSR",
+      "model": "Front seat right, leather, heated"
+    }
+  ],
+  "workers": [
+    {
+      "badge": "B-1001",
+      "name": "Assembler, quality release",
+      "permissions": [
+        "assembly",
+        "quality-release"
+      ]
+    },
+    {
+      "badge": "B-1002",
+      "name": "Assembler, in training",
+      "permissions": [
+        "assembly"
+      ]
+    }
+  ],
+  "releaseCodes": [
+    "4711"
+  ],
+  "cycles": [
+    {
+      "name": "Parts group 1563_FSR, no defects",
+      "worker": "B-1001",
+      "scans": {
+        "workOrder": [
+          "WO40022345-1563_FSR"
+        ]
+      },
+      "expect": {
+        "result": "IO",
+        "steps": [
+          "scan-order",
+          "downtime",
+          "order-detail",
+          "scan-continue",
+          "visual-check",
+          "release"
+        ]
+      }
+    },
+    {
+      "name": "Parts group 1563_FSR, wrinkle found: NIO",
+      "worker": "B-1001",
+      "scans": {
+        "workOrder": [
+          "WO40022345-1563_FSR"
+        ]
+      },
+      "visualChecks": [
+        {
+          "defects": [
+            {
+              "code": "02 Wrinkle",
+              "position": "C3"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "result": "NIO",
+        "steps": [
+          "scan-order",
+          "downtime",
+          "order-detail",
+          "scan-continue",
+          "visual-check"
+        ]
+      }
+    },
+    {
+      "name": "Parts group 1564_FSR, no visual check",
+      "worker": "B-1001",
+      "scans": {
+        "workOrder": [
+          "WO40022346-1564_FSR"
+        ]
+      },
+      "expect": {
+        "result": "IO",
+        "steps": [
+          "scan-order",
+          "downtime",
+          "order-detail",
+          "scan-continue",
+          "release"
+        ]
+      }
+    }
+  ]
+}

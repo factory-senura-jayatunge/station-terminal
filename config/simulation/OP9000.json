@@ -1,0 +1,107 @@
+{
+  "workplace": "OP9000",
+  "orders": [
+    {
+      "barcode": "WO40012345-1563_FSL",
+      "sequenceNumber": "000000000004001001",
+      "productionNumber": "40012345",
+      "needsTime": "2026-12-23T06:10:00",
+      "partsGroup": "1563_FSL",
+      "model": "Front seat left, fabric"
+    },
+    {
+      "barcode": "WO40012346-1564_FSL",
+      "sequenceNumber": "000000000004001002",
+      "productionNumber": "40012346",
+      "needsTime": "2026-12-23T06:12:00",
+      "partsGroup": "1564_FSL",
+      "model": "Front seat left, leather, heated"
+    }
+  ],
+  "workers": [
+    {
+      "badge": "B-1001",
+      "name": "Assembler, quality release",
+      "permissions": [
+        "assembly",
+        "quality-release"
+      ]
+    },
+    {
+      "badge": "B-1002",
+      "name": "Assembler, in training",
+      "permissions": [
+        "assembly"
+      ]
+    }
+  ],
+  "releaseCodes": [
+    "4711"
+  ],
+  "cycles": [
+    {
+      "name": "Parts group 1563_FSL",
+      "worker": "B-1001",
+      "scans": {
+        "workOrder": [
+          "WO40012345-1563_FSL"
+        ]
+      },
+      "expect": {
+        "result": "IO",
+        "steps": [
+          "scan-order",
+          "downtime",
+          "order-detail",
+          "scan-continue",
+          "release"
+        ]
+      }
+    },
+    {
+      "name": "Parts group 1564_FSL",
+      "worker": "B-1001",
+      "scans": {
+        "workOrder": [
+          "WO40012346-1564_FSL"
+        ]
+      },
+      "expect": {
+        "result": "IO",
+        "steps": [
+          "scan-order",
+          "downtime",
+          "order-detail",
+          "scan-continue",
+          "release"
+        ]
+      }
+    },
+    {
+      "name": "Station stopped: wrong release code, then the right one",
+      "worker": "B-1001",
+      "scans": {
+        "workOrder": [
+          "WO40012345-1563_FSL"
+        ],
+        "releaseCode": [
+          "0000",
+          "4711"
+        ]
+      },
+      "plc": {
+        "Stop": 1
+      },
+      "expect": {
+        "result": "IO",
+        "steps": [
+          "scan-order",
+          "downtime",
+          "order-detail",
+          "scan-continue",
+          "release"
+        ]
+      }
+    }
+  ]
+}

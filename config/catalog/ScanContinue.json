@@ -1,0 +1,24 @@
+{
+  "type": "ScanContinue",
+  "title": "Scan continue",
+  "description": "The operator scans the continue barcode at the station to say the work so far is done.",
+  "parameters": {
+    "prompt": {
+      "kind": "string",
+      "default": "Scan Continue to go on",
+      "description": "Text shown while the terminal waits for the scan."
+    },
+    "continueCode": {
+      "kind": "string",
+      "required": true,
+      "description": "The barcode that means continue."
+    },
+    "maxAttempts": {
+      "kind": "int",
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "description": "Wrong scans allowed before the cycle is aborted."
+    }
+  }
+}

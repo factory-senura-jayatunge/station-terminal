@@ -1,0 +1,23 @@
+{
+  "type": "ReleasePart",
+  "title": "Release part",
+  "description": "Tells the PLC the part may leave the station and, when an acknowledge tag is set, waits for the PLC to confirm.",
+  "parameters": {
+    "releaseTag": {
+      "kind": "tag",
+      "required": true,
+      "description": "PLC tag the terminal sets to release the part."
+    },
+    "ackTag": {
+      "kind": "tag",
+      "description": "PLC tag the PLC sets to confirm the release. Without it the terminal does not wait."
+    },
+    "timeoutMs": {
+      "kind": "int",
+      "default": 2000,
+      "min": 100,
+      "max": 60000,
+      "description": "How long to wait for the acknowledgement before aborting."
+    }
+  }
+}

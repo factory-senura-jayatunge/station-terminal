@@ -1,0 +1,104 @@
+{
+  "workplace": "OP9500",
+  "orders": [
+    {
+      "barcode": "WO40012345-1563_FSL",
+      "sequenceNumber": "000000000004001001",
+      "productionNumber": "40012345",
+      "needsTime": "2026-12-23T06:10:00",
+      "partsGroup": "1563_FSL",
+      "model": "Front seat left, fabric"
+    },
+    {
+      "barcode": "WO40022346-1564_FSR",
+      "sequenceNumber": "000000000004002002",
+      "productionNumber": "40022346",
+      "needsTime": "2026-12-23T06:12:30",
+      "partsGroup": "1564_FSR",
+      "model": "Front seat right, leather, heated"
+    }
+  ],
+  "workers": [
+    {
+      "badge": "B-1001",
+      "name": "Assembler, quality release",
+      "permissions": [
+        "assembly",
+        "quality-release"
+      ]
+    },
+    {
+      "badge": "B-1002",
+      "name": "Assembler, in training",
+      "permissions": [
+        "assembly"
+      ]
+    }
+  ],
+  "releaseCodes": [
+    "4711"
+  ],
+  "cycles": [
+    {
+      "name": "Heated seat 1564_FSR passes the heater test",
+      "worker": "B-1001",
+      "scans": {
+        "workOrder": [
+          "WO40022346-1564_FSR"
+        ]
+      },
+      "plc": {
+        "HeaterCurrent": 2210
+      },
+      "expect": {
+        "result": "IO",
+        "steps": [
+          "scan-order",
+          "downtime",
+          "order-detail",
+          "heater-current",
+          "unplug-heater",
+          "quality-release",
+          "release"
+        ]
+      }
+    },
+    {
+      "name": "Unheated seat 1563_FSL skips the heater test",
+      "worker": "B-1001",
+      "scans": {
+        "workOrder": [
+          "WO40012345-1563_FSL"
+        ]
+      },
+      "expect": {
+        "result": "IO",
+        "steps": [
+          "scan-order",
+          "downtime",
+          "order-detail",
+          "quality-release",
+          "release"
+        ]
+      }
+    },
+    {
+      "name": "Worker in training cannot give the quality release",
+      "worker": "B-1002",
+      "scans": {
+        "workOrder": [
+          "WO40012345-1563_FSL"
+        ]
+      },
+      "expect": {
+        "result": "Aborted",
+        "steps": [
+          "scan-order",
+          "downtime",
+          "order-detail",
+          "quality-release"
+        ]
+      }
+    }
+  ]
+}

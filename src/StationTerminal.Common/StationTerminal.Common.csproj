@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared models and the data-access interface. Targets both frameworks so the
+       .NET 8 tools and tests can use it. -->
+  <PropertyGroup>
+    <TargetFrameworks>net462;net8.0</TargetFrameworks>
+    <RootNamespace>StationTerminal.Common</RootNamespace>
+  </PropertyGroup>
+</Project>

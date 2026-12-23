@@ -1,0 +1,69 @@
+{
+  "workplace": "OP9100",
+  "description": "Front seat right, final assembly",
+  "line": "Front seats, line 1",
+  "revision": 1,
+  "plcTags": {
+    "Stop": "coil:100",
+    "Release": "coil:101",
+    "ReleaseAck": "discrete:101"
+  },
+  "activities": [
+    {
+      "id": "scan-order",
+      "type": "ScanWorkOrder",
+      "parameters": {
+        "barcodePattern": "^WO[0-9]{8}-[0-9]{4}_FSR$"
+      }
+    },
+    {
+      "id": "downtime",
+      "type": "DowntimeHandling",
+      "parameters": {
+        "stopTag": "Stop"
+      }
+    },
+    {
+      "id": "order-detail",
+      "type": "ShowOrderDetail"
+    },
+    {
+      "id": "scan-continue",
+      "type": "ScanContinue",
+      "parameters": {
+        "prompt": "Check the details, then scan Continue",
+        "continueCode": "CONTINUE"
+      }
+    },
+    {
+      "id": "visual-check",
+      "type": "VisualCheck",
+      "when": {
+        "partsGroup": [
+          "1563_FSR"
+        ]
+      },
+      "parameters": {
+        "image": "front-seat-right",
+        "gridRows": 8,
+        "gridColumns": 6,
+        "defects": [
+          "01 Stain",
+          "02 Wrinkle",
+          "03 Open seam",
+          "04 Scratch",
+          "05 Wrong cover"
+        ]
+      }
+    },
+    {
+      "id": "release",
+      "type": "ReleasePart",
+      "title": "Release seat",
+      "parameters": {
+        "releaseTag": "Release",
+        "ackTag": "ReleaseAck"
+      }
+    }
+  ]
+}

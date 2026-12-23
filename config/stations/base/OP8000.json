@@ -1,0 +1,48 @@
+{
+  "workplace": "OP8000",
+  "description": "Front seat left, recliner mounting",
+  "line": "Front seats, line 1",
+  "revision": 1,
+  "plcTags": {
+    "Stop": "coil:100",
+    "Release": "coil:101",
+    "ReleaseAck": "discrete:101",
+    "ReclinerTorque": "input:200"
+  },
+  "activities": [
+    {
+      "id": "scan-order",
+      "type": "ScanWorkOrder",
+      "parameters": {
+        "barcodePattern": "^WO[0-9]{8}-[0-9]{4}_FSL$"
+      }
+    },
+    {
+      "id": "downtime",
+      "type": "DowntimeHandling",
+      "parameters": {
+        "stopTag": "Stop"
+      }
+    },
+    {
+      "id": "recliner-torque",
+      "type": "CheckPlcValue",
+      "title": "Recliner bolt torque",
+      "parameters": {
+        "tag": "ReclinerTorque",
+        "min": 18,
+        "max": 24,
+        "unit": "Nm"
+      }
+    },
+    {
+      "id": "release",
+      "type": "ReleasePart",
+      "title": "Release seat",
+      "parameters": {
+        "releaseTag": "Release",
+        "ackTag": "ReleaseAck"
+      }
+    }
+  ]
+}

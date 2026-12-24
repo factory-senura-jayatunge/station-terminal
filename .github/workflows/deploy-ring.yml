@@ -1,0 +1,75 @@
+name: Deploy ring
+
+# Installs one published release on every plant of one ring (deploy/rings.json). The job runs in
+# the ring's GitHub environment, so it waits for that environment's reviewers, and the deployment
+# it records links to the release that ring now runs.
+on:
+  workflow_call:
+    inputs:
+      ring:
+        description: test-station, pilot-plant or all-plants
+        type: string
+        required: true
+      version:
+        description: Release to install, for example v1.2.0
+        type: string
+        required: true
+      action:
+        description: deploy or rollback
+        type: string
+        default: deploy
+      reason:
+        description: Why, for the run summary and the rollout record
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  deploy:
+    name: ${{ inputs.action }} ${{ inputs.version }} to ${{ inputs.ring }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: ${{ inputs.ring }}
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ inputs.version }}
+    concurrency:
+      group: deploy-${{ inputs.ring }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RING: ${{ inputs.ring }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Download the release package and check its checksum
+        run: |
+          gh release download "$VERSION" --repo "$REPO" --dir dist --pattern "station-terminal-$VERSION.zip*"
+          (cd dist && sha256sum -c "station-terminal-$VERSION.zip.sha256")
+      - name: Find the release the ring runs now
+        id: previous
+        run: echo "version=$(bash deploy/ring-version.sh "$RING")" >> "$GITHUB_OUTPUT"
+      - name: Install on every plant of the ring and replay its cycles there
+        env:
+          ACTION: ${{ inputs.action }}
+          REASON: ${{ inputs.reason }}
+          PREVIOUS_VERSION: ${{ steps.previous.outputs.version }}
+        run: bash deploy/deploy-ring.sh "$RING" "dist/station-terminal-$VERSION.zip" "$RUNNER_TEMP/installs"
+      - name: Keep the rollout record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollout-${{ inputs.ring }}-${{ inputs.version }}
+          path: |
+            ${{ runner.temp }}/installs/${{ inputs.ring }}
+            !${{ runner.temp }}/installs/${{ inputs.ring }}/*/releases/*/bin
+            !${{ runner.temp }}/installs/${{ inputs.ring }}/*/releases/*/tools
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 90

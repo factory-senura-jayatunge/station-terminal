@@ -1,0 +1,81 @@
+name: Rollback
+
+# Installs an earlier published release again, on every ring at once or on one ring. Run it from
+# main (Actions > Rollback > Run workflow). Each chosen ring still waits for its environment's
+# reviewers; the rings run side by side, so a reviewer can approve them together.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release to go back to, for example v1.0.0. Leave empty for the release before the newest one.
+        type: string
+        required: false
+        default: ''
+      rings:
+        description: Which rings to roll back
+        type: choice
+        options: [all, test-station, pilot-plant, all-plants]
+        default: all
+      reason:
+        description: Why (shown in the run and kept in the rollout record)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: rollback-resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.pick.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the release and check its package
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: bash deploy/resolve-rollback.sh "$VERSION"
+
+  test-station:
+    needs: resolve
+    if: inputs.rings == 'all' || inputs.rings == 'test-station'
+    permissions:
+      contents: read
+      deployments: read
+    uses: ./.github/workflows/deploy-ring.yml
+    with:
+      ring: test-station
+      version: ${{ needs.resolve.outputs.version }}
+      action: rollback
+      reason: ${{ inputs.reason }}
+
+  pilot-plant:
+    needs: resolve
+    if: inputs.rings == 'all' || inputs.rings == 'pilot-plant'
+    permissions:
+      contents: read
+      deployments: read
+    uses: ./.github/workflows/deploy-ring.yml
+    with:
+      ring: pilot-plant
+      version: ${{ needs.resolve.outputs.version }}
+      action: rollback
+      reason: ${{ inputs.reason }}
+
+  all-plants:
+    needs: resolve
+    if: inputs.rings == 'all' || inputs.rings == 'all-plants'
+    permissions:
+      contents: read
+      deployments: read
+    uses: ./.github/workflows/deploy-ring.yml
+    with:
+      ring: all-plants
+      version: ${{ needs.resolve.outputs.version }}
+      action: rollback
+      reason: ${{ inputs.reason }}

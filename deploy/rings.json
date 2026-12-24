@@ -1,0 +1,19 @@
+{
+  "rings": [
+    {
+      "name": "test-station",
+      "description": "Simulated test station at the engineering bench",
+      "plants": ["test-bench"]
+    },
+    {
+      "name": "pilot-plant",
+      "description": "The pilot plant, first real line to get a release",
+      "plants": ["plant-a"]
+    },
+    {
+      "name": "all-plants",
+      "description": "Every other plant",
+      "plants": ["plant-b", "plant-c", "plant-d"]
+    }
+  ]
+}

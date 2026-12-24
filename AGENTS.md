@@ -20,6 +20,7 @@ The cycle of each station is **configuration, not code**: `config/stations/base/
 | `src/StationTerminal.DeviceServer/` | **PLC layer**: device server and simulated PLC (Modbus coils, discrete inputs, registers) | **No, protected** |
 | `src/StationTerminal.Data/` | **Database layer**: SQL Server repository (ADO.NET) and `Sql/schema.sql` | **No, protected** |
 | `tools/StationTerminal.StationCheck/` | `stationcheck`: validates the config (plant overlays included), replays simulated cycles, draws Mermaid diagrams, exports the configuration one plant runs (net8.0) | Yes |
+| `deploy/` | Release and rollback scripts used by `.github/workflows/release.yml` and `rollback.yml`; `rings.json` lists which plants are in which ring | Yes, with the workflows |
 | `tests/StationTerminal.Workflow.Tests/` | Config, validation, runner, replay and diagram tests (net8.0, run anywhere) | Yes |
 | `tests/StationTerminal.Server.Tests/` | Simulated PLC, WCF, Workflow Foundation and SQL Server tests (net462, Windows only) | Yes |
 | `tests/StationTerminal.DeviceServer.BehaviorTests/` | Black-box tests of the device server: start the real server process with fixture stations and check every answer and fault over net.tcp, once per server build (Windows only) | Yes, but only to add cases: they pin today's behavior |
@@ -95,6 +96,13 @@ dotnet test StationTerminal.sln                      # Windows: adds the net462 
 - **unit-tests** (Windows): all tests, the net462 server tests included, with SQL Server LocalDB; then the simulated cycles on Workflow Foundation.
 - **protected-paths** (Linux): fails a pull request that touches a protected path, unless it has the label `protected-paths-approved`. On a push to `main`, the label of the merged pull request counts.
 - **config-validation** (Linux): the net8.0 tests and `stationcheck validate --replay`, which covers every plant overlay. For each changed station file, the job summary shows its Mermaid diagram with the changes highlighted; for each changed plant overlay, the base station and the plant's station side by side.
+
+## Releases and rollback
+
+- **Release**: push a tag `vX.Y.Z` on a commit of `main` whose CI passed. `.github/workflows/release.yml` builds the solution on Windows, packages the terminal, both servers, `stationcheck` and `config/` as `station-terminal-vX.Y.Z.zip` (`deploy/package.sh`), checks every plant's configuration, publishes a GitHub Release with the package, then installs it ring by ring: `test-station`, `pilot-plant`, `all-plants` (plants per ring in `deploy/rings.json`). Each ring is a GitHub environment and waits for a reviewer.
+- **Rollback**: run `.github/workflows/rollback.yml` from `main` with the version to go back to (empty: the release before the newest), the rings, and a reason.
+- Installing is simulated: each plant gets a folder with its configuration from `stationcheck export --plant <plant>`, and every simulated cycle is replayed there (`deploy/stage-plant.sh`). A plant with overlays must be in `deploy/rings.json`, or packaging fails.
+- Agents do not push release tags or run the rollback unless the human asks.
 
 ## Intake: issues, specs and pull requests
 

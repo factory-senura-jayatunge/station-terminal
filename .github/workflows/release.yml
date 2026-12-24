@@ -1,0 +1,128 @@
+name: Release
+
+# Pushing a tag such as v1.2.0 on a commit of main builds the release package, publishes it as a
+# GitHub Release, and installs it ring by ring: test-station, then pilot-plant, then all-plants.
+# Each ring is a GitHub environment, so each waits for a reviewer's approval.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  preflight:
+    name: release-preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag format, on main, CI passed, not released yet
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: bash deploy/preflight.sh "$TAG" "$SHA"
+
+  build:
+    name: release-build
+    needs: preflight
+    # Pinned like CI: the net462 WPF terminal builds on a Windows image with .NET Framework 4.8.
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build the solution
+        run: dotnet build StationTerminal.sln -c Release
+      - name: Upload the binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-binaries
+          path: |
+            src/StationTerminal.Terminal/bin/Release/net462/
+            src/StationTerminal.WorkflowServer/bin/Release/net462/
+            src/StationTerminal.DeviceServer/bin/Release/net462/
+          if-no-files-found: error
+          retention-days: 7
+
+  package:
+    name: release-package
+    needs: [preflight, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      # The artifact keeps the paths below src/, so this restores StationTerminal.*/bin/Release/net462.
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-binaries
+          path: build
+      - name: Package and check every plant's configuration
+        run: bash deploy/package.sh "$VERSION" build dist
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash deploy/release-notes.sh "dist/station-terminal-$VERSION.manifest.json" > "$RUNNER_TEMP/notes.md"
+          gh release create "$VERSION" --verify-tag --title "Station Terminal $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes \
+            "dist/station-terminal-$VERSION.zip" \
+            "dist/station-terminal-$VERSION.zip.sha256" \
+            "dist/station-terminal-$VERSION.manifest.json"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+
+  test-station:
+    needs: [preflight, package]
+    permissions:
+      contents: read
+      deployments: read
+    uses: ./.github/workflows/deploy-ring.yml
+    with:
+      ring: test-station
+      version: ${{ needs.preflight.outputs.version }}
+      reason: Release ${{ needs.preflight.outputs.version }}
+
+  pilot-plant:
+    needs: [preflight, test-station]
+    permissions:
+      contents: read
+      deployments: read
+    uses: ./.github/workflows/deploy-ring.yml
+    with:
+      ring: pilot-plant
+      version: ${{ needs.preflight.outputs.version }}
+      reason: Release ${{ needs.preflight.outputs.version }}
+
+  all-plants:
+    needs: [preflight, pilot-plant]
+    permissions:
+      contents: read
+      deployments: read
+    uses: ./.github/workflows/deploy-ring.yml
+    with:
+      ring: all-plants
+      version: ${{ needs.preflight.outputs.version }}
+      reason: Release ${{ needs.preflight.outputs.version }}

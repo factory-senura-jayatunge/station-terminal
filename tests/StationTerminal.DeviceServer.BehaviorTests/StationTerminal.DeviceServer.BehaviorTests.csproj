@@ -5,24 +5,28 @@
        against every build of the server listed in DeviceServerTargetFrameworks. Windows only for
        net462 builds (CI job unit-tests). -->
   <PropertyGroup>
-    <TargetFramework>net462</TargetFramework>
+    <TargetFrameworks>net462;net8.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <DeviceServerTargetFrameworks>net462</DeviceServerTargetFrameworks>
+    <DeviceServerTargetFrameworks>net462;net8.0</DeviceServerTargetFrameworks>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="System.ServiceModel.NetTcp" Version="8.1.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\StationTerminal.Contracts\StationTerminal.Contracts.csproj" />
     <!-- Built first, never loaded: the tests start its output as a separate process. -->
-    <ProjectReference Include="..\..\src\StationTerminal.DeviceServer\StationTerminal.DeviceServer.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\StationTerminal.DeviceServer\StationTerminal.DeviceServer.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" SetTargetFramework="TargetFramework=net462" />
+    <ProjectReference Include="..\..\src\StationTerminal.DeviceServer\StationTerminal.DeviceServer.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" SetTargetFramework="TargetFramework=net8.0" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">

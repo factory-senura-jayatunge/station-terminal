@@ -1,14 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Device server: PLC communication for all terminals. This build simulates one PLC per
-       workplace with Modbus-style memory areas. Protected path: see .github/protected-paths.txt. -->
+       workplace with Modbus-style memory areas. Protected path: see .github/protected-paths.txt.
+       net8.0 is the build to deploy: it serves the same net.tcp contract on CoreWCF, so terminals
+       on .NET Framework keep working. net462 stays until every plant runs the net8.0 build. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net462</TargetFramework>
+    <TargetFrameworks>net462;net8.0</TargetFrameworks>
     <RootNamespace>StationTerminal.DeviceServer</RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="CoreWCF.Primitives" Version="1.9.2" />
+    <PackageReference Include="CoreWCF.NetTcp" Version="1.9.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StationTerminal.Contracts\StationTerminal.Contracts.csproj" />

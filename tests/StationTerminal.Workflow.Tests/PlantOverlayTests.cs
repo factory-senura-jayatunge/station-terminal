@@ -22,6 +22,12 @@ public sealed class PlantOverlayTests : IDisposable
     public PlantOverlayTests()
     {
         Repo.CopyDirectory(Path.Combine(Repo.Root, "config"), Path.Combine(root, "config"));
+
+        // Each test writes the overlays it needs; the repository's own plants must not leak in.
+        foreach (var plant in Directory.GetDirectories(StationConfigSet.PlantsFolder(root)))
+        {
+            Directory.Delete(plant, recursive: true);
+        }
     }
 
     public void Dispose() => Directory.Delete(root, recursive: true);

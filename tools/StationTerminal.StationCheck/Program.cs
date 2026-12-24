@@ -152,7 +152,7 @@ public static class StationCheck
         }
 
         var overlays = set.Plants.Sum(p => p.Stations.Count);
-        var plantText = overlays == 0 ? ", no plant overlays" : $", {overlays} plant overlay(s) valid ({string.Join("; ", set.Plants.Select(p => p.Name + ": " + string.Join(", ", p.Stations.Select(s => s.Workplace))))})";
+        var plantText = overlays == 0 ? string.Empty : $", {overlays} plant overlay(s) valid ({string.Join("; ", set.Plants.Select(p => p.Name + ": " + string.Join(", ", p.Stations.Select(s => s.Workplace))))})";
         output.WriteLine($"PASSED: {set.Stations.Count} stations valid{plantText}{(options.Replay ? $", {cycles} simulated cycles ran as expected" : string.Empty)}.");
         return 0;
     }

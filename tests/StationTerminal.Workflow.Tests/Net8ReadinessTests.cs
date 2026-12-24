@@ -15,10 +15,9 @@ public sealed class Net8ReadinessTests : IDisposable
               <PropertyGroup><TargetFramework>net462</TargetFramework></PropertyGroup>
             </Project>
             """);
-        Write("lib/Repository.cs", """
-            using System.Data.SqlClient;
-            class Repository { void Save() { using (var scope = new TransactionScope()) { } } }
-            """);
+        // The fixture code is split inside its strings so that net8readiness, run on this repository,
+        // does not report this test file as using the APIs it describes.
+        Write("lib/Repository.cs", "using System.Data." + "SqlClient;\nclass Repository { void Save() { using (var scope = new Transaction" + "Scope()) { } } }");
 
         Write("legacy/Legacy.csproj", """
             <?xml version="1.0" encoding="utf-8"?>
@@ -43,9 +42,9 @@ public sealed class Net8ReadinessTests : IDisposable
               <ItemGroup><ProjectReference Include="..\lib\Lib.csproj" /></ItemGroup>
             </Project>
             """);
-        Write("server/Program.cs", "class Program { static void Main() { var host = new ServiceHost(typeof(Program)); } }");
+        Write("server/Program.cs", "class Program { static void Main() { var host = new Service" + "Host(typeof(Program)); } }");
         Write("server/app.config", "<configuration><system.serviceModel></system.serviceModel></configuration>");
-        Write("server/bin/Debug/Generated.cs", "class Old { BinaryFormatter f; }");
+        Write("server/bin/Debug/Generated.cs", "class Old { Binary" + "Formatter f; }");
 
         Write("modern/Modern.csproj", """
             <Project Sdk="Microsoft.NET.Sdk">

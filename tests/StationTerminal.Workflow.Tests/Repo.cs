@@ -80,4 +80,18 @@ internal static class Repo
         Worker = worker,
         Scans = new ScriptedScans { WorkOrder = { order } },
     };
+
+    public static void CopyDirectory(string from, string to)
+    {
+        foreach (var dir in Directory.GetDirectories(from, "*", SearchOption.AllDirectories))
+        {
+            Directory.CreateDirectory(dir.Replace(from, to));
+        }
+
+        Directory.CreateDirectory(to);
+        foreach (var file in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
+        {
+            File.Copy(file, file.Replace(from, to));
+        }
+    }
 }

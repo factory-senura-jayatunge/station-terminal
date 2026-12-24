@@ -50,10 +50,16 @@ public class StationConfigTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void PlantOverlayFolderHoldsOnlyDocumentationForNow()
+    public void EveryPlantOverlayRunsItsSimulatedCyclesAsExpected()
     {
-        var plants = StationConfigSet.PlantsFolder(Repo.Root);
-        Assert.True(File.Exists(Path.Combine(plants, "README.md")));
-        Assert.Empty(Directory.GetFiles(plants, "*.json", SearchOption.AllDirectories));
+        var set = StationConfigSet.Load(Repo.Root);
+        Assert.True(File.Exists(Path.Combine(StationConfigSet.PlantsFolder(Repo.Root), "README.md")));
+        foreach (var overlaid in set.Plants.SelectMany(p => p.Stations))
+        {
+            var replay = new CycleReplayer().Replay(overlaid.Station, overlaid.Simulation);
+            output.WriteLine("Plant " + overlaid.Plant + ":");
+            output.WriteLine(replay.Format());
+            Assert.True(replay.Passed, replay.Format());
+        }
     }
 }

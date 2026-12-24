@@ -11,7 +11,7 @@ The cycle of each station is **configuration, not code**: `config/stations/base/
 | `config/stations/base/` | **Station workflows**, one file per workplace: activities in order, parameters, `when` conditions, PLC tag addresses | Yes: most plant requests happen here |
 | `config/simulation/` | One simulated shift per station: orders, workers, release codes, and cycles with the steps and result each must produce | Yes: update it with every station change |
 | `config/catalog/` | Activity types and their parameters (kind, default, range, required) | Only together with the matching handler code |
-| `config/stations/plants/` | Plant overlays, planned and empty; any `.json` here fails validation | No |
+| `config/stations/plants/` | **Plant overlays**: how one plant's station differs from the base release (`<plant>/<workplace>.json`), and that plant's simulated cycles (`<plant>/simulation/<workplace>.json`); see the folder's README | Yes: for requests that apply to one plant only |
 | `src/StationTerminal.Workflow/` | Config loading and validation, the cycle runner and activity handlers, simulation and replay, the Mermaid generator (net462 and net8.0) | Yes |
 | `src/StationTerminal.WorkflowServer/` | Hosts the cycle on Windows Workflow Foundation and serves production data to terminals over WCF (net462) | Yes |
 | `src/StationTerminal.Terminal/` | The WPF operator terminal (net462) | Yes |
@@ -19,7 +19,7 @@ The cycle of each station is **configuration, not code**: `config/stations/base/
 | `src/StationTerminal.Common/` | Work order, production records, `IProductionRepository` (net462 and net8.0) | Yes |
 | `src/StationTerminal.DeviceServer/` | **PLC layer**: device server and simulated PLC (Modbus coils, discrete inputs, registers) | **No, protected** |
 | `src/StationTerminal.Data/` | **Database layer**: SQL Server repository (ADO.NET) and `Sql/schema.sql` | **No, protected** |
-| `tools/StationTerminal.StationCheck/` | `stationcheck`: validates the config, replays simulated cycles, draws Mermaid diagrams (net8.0) | Yes |
+| `tools/StationTerminal.StationCheck/` | `stationcheck`: validates the config (plant overlays included), replays simulated cycles, draws Mermaid diagrams, exports the configuration one plant runs (net8.0) | Yes |
 | `tests/StationTerminal.Workflow.Tests/` | Config, validation, runner, replay and diagram tests (net8.0, run anywhere) | Yes |
 | `tests/StationTerminal.Server.Tests/` | Simulated PLC, WCF, Workflow Foundation and SQL Server tests (net462, Windows only) | Yes |
 | `tests/StationTerminal.DeviceServer.BehaviorTests/` | Black-box tests of the device server: start the real server process with fixture stations and check every answer and fault over net.tcp, once per server build (Windows only) | Yes, but only to add cases: they pin today's behavior |
@@ -44,6 +44,15 @@ When a request says "change only the station's configuration", the pull request 
 2. Update `config/simulation/<workplace>.json`: fix the expected steps of the existing cycles, and add a cycle for every new branch (a parts group that now gets a check, a defect that makes the part NIO, a worker without a permission).
 3. Validate and replay: `dotnet run --project tools/StationTerminal.StationCheck -- validate --replay --station <workplace>`. It prints every simulated cycle step by step. Then run it once without `--station`.
 4. Draw the change for the pull request: `git show origin/main:config/stations/base/<workplace>.json > /tmp/before.json`, then `dotnet run --project tools/StationTerminal.StationCheck -- mermaid <workplace> --base /tmp/before.json` (added activities green, changed ones amber), and `mermaid /tmp/before.json` for the before diagram.
+
+## Changing a station for one plant
+
+When a request applies to one plant only ("Plant B skips the visual check, every other plant keeps the common release"), do not edit the base station. Add an overlay; the pull request touches files under `config/stations/plants/` and nothing else.
+
+1. Write `config/stations/plants/<plant>/<workplace>.json` (plant folders are lower-case, for example `plant-b`): name the activities to remove, insert or change by id, and say why in `note`. The folder's README lists every key.
+2. If a step is removed or added, copy `config/simulation/<workplace>.json` to `config/stations/plants/<plant>/simulation/<workplace>.json` and fix the expected steps there; leave the base simulation as it is.
+3. Validate and replay: `dotnet run --project tools/StationTerminal.StationCheck -- validate --replay --station <workplace> --plant <plant>`. It replays the base station and the plant's station one after the other. Then run it once without `--station` and `--plant`.
+4. Draw both for the pull request: `mermaid <workplace>` (the base release, unchanged at every other plant) and `mermaid <workplace> --plant <plant> --base config/stations/base/<workplace>.json` (the plant, with removed activities listed).
 
 A new activity type is a code change: a catalog file in `config/catalog/`, a handler in `src/StationTerminal.Workflow/Runtime/ActivityHandlers.cs`, the screen in `src/StationTerminal.Terminal/`, and tests.
 
@@ -85,7 +94,7 @@ dotnet test StationTerminal.sln                      # Windows: adds the net462 
 - **build** (Windows): restore and build the whole solution, WPF terminal included, then run the terminal's screenshot tour and upload the PNGs as the artifact `terminal-screenshots`.
 - **unit-tests** (Windows): all tests, the net462 server tests included, with SQL Server LocalDB; then the simulated cycles on Workflow Foundation.
 - **protected-paths** (Linux): fails a pull request that touches a protected path, unless it has the label `protected-paths-approved`. On a push to `main`, the label of the merged pull request counts.
-- **config-validation** (Linux): the net8.0 tests and `stationcheck validate --replay`. For each changed station file, the job summary shows its Mermaid diagram with the changes highlighted.
+- **config-validation** (Linux): the net8.0 tests and `stationcheck validate --replay`, which covers every plant overlay. For each changed station file, the job summary shows its Mermaid diagram with the changes highlighted; for each changed plant overlay, the base station and the plant's station side by side.
 
 ## Intake: issues, specs and pull requests
 

@@ -247,3 +247,33 @@ jobs:
               } >> "$GITHUB_STEP_SUMMARY"
             fi
           done
+      - name: Diagrams of changed plant overlays
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          stationcheck() { dotnet run --project tools/StationTerminal.StationCheck -c Release --no-build -- "$@"; }
+          base="$(git merge-base "origin/$BASE_REF" HEAD)"
+          # Pathspec '*' also matches '/', so drop the plants' simulation files here.
+          changed="$(git diff --name-only "$base" HEAD -- 'config/stations/plants/*/*.json' | grep -v '/simulation/' || true)"
+          {
+            echo "## Plant overlays changed by this pull request"
+            if [ -z "$changed" ]; then echo "No plant overlay changed."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          for file in $changed; do
+            workplace="$(basename "$file" .json)"
+            plant="$(basename "$(dirname "$file")")"
+            if [ ! -f "$file" ]; then
+              echo "### $workplace at $plant: overlay removed, the plant runs the base station again" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            {
+              echo "### $workplace at $plant"
+              echo "Why: $(jq -r '.note // "(no note)"' "$file")"
+              echo
+              echo "#### $workplace in the base release (every other plant)"
+              stationcheck mermaid "$workplace"
+              echo "#### $workplace at $plant (added in green, changed in amber)"
+              stationcheck mermaid "$workplace" --plant "$plant" --base "config/stations/base/$workplace.json"
+            } >> "$GITHUB_STEP_SUMMARY"
+          done

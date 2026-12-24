@@ -40,6 +40,11 @@ namespace StationTerminal.Workflow.Configuration
             return root == null ? null : Parse(root, null, null, displayPath, catalog, issues);
         }
 
+        internal static StationDefinition ParseObject(JObject root, string expectedWorkplace, string displayPath, ActivityCatalog catalog, IList<ValidationIssue> issues)
+        {
+            return Parse(root, expectedWorkplace, null, displayPath, catalog, issues);
+        }
+
         private static StationDefinition Parse(JObject root, string expectedWorkplace, string path, string displayPath, ActivityCatalog catalog, IList<ValidationIssue> issues)
         {
             var before = issues.Count;

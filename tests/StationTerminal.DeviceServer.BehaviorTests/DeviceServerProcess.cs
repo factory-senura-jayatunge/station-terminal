@@ -81,7 +81,7 @@ namespace StationTerminal.DeviceServer.BehaviorTests
         /// <summary>A new channel, as the terminal creates for every call.</summary>
         public IDeviceService Connect()
         {
-            var factory = new ChannelFactory<IDeviceService>(new NetTcpBinding(SecurityMode.None), Address);
+            var factory = new ChannelFactory<IDeviceService>(new NetTcpBinding(SecurityMode.None), new EndpointAddress(Address));
             lock (factories)
             {
                 factories.Add(factory);

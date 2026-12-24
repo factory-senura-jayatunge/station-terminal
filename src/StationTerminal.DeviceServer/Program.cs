@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.ServiceModel;
 using StationTerminal.Common;
 using StationTerminal.Contracts;
+using StationTerminal.DeviceServer.Hosting;
 using StationTerminal.DeviceServer.Services;
 using StationTerminal.Workflow.Configuration;
 
@@ -32,10 +32,8 @@ namespace StationTerminal.DeviceServer
             }
 
             var service = new DeviceService(set.Stations);
-            using (var host = new ServiceHost(service))
+            using (DeviceServiceHost.Open(service, address))
             {
-                host.AddServiceEndpoint(typeof(IDeviceService), new NetTcpBinding(SecurityMode.None), address);
-                host.Open();
                 Console.WriteLine("Device server on " + address + " for " + string.Join(", ", set.Stations.Select(s => s.Workplace)) + ". Press Enter to stop.");
                 Console.ReadLine();
             }

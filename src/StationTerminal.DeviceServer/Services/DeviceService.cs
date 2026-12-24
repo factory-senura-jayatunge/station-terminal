@@ -1,17 +1,26 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.ServiceModel;
 using StationTerminal.Contracts;
 using StationTerminal.DeviceServer.Plc;
 using StationTerminal.Workflow.Configuration;
+#if NETFRAMEWORK
+using System.ServiceModel;
+#else
+using CoreWCF;
+#endif
 
 namespace StationTerminal.DeviceServer.Services
 {
     /// <summary>Serves each workplace's PLC tags by name over WCF.</summary>
     // Without UseSynchronizationContext = false, a host opened on a UI or test-runner thread queues every call
     // onto that thread's context, and a caller blocked on the same context deadlocks.
+#if NETFRAMEWORK
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
+#else
+    // CoreWCF never dispatches onto a synchronization context, so there is nothing to opt out of.
+    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
+#endif
     public sealed class DeviceService : IDeviceService
     {
         private readonly Dictionary<string, Station> stations = new Dictionary<string, Station>(StringComparer.Ordinal);
@@ -55,7 +64,7 @@ namespace StationTerminal.DeviceServer.Services
             }
             catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentOutOfRangeException)
             {
-                throw Fault(workplace + "." + tag + ": " + ex.Message);
+                throw Fault(workplace + "." + tag + ": " + FaultText(ex));
             }
         }
 
@@ -73,6 +82,28 @@ namespace StationTerminal.DeviceServer.Services
             }
 
             return station;
+        }
+
+        /// <summary>
+        /// The exception text as .NET Framework writes it. .NET 8 puts an ArgumentOutOfRangeException's parameter
+        /// at the end of the first line, " (Parameter 'value')", where .NET Framework adds a "Parameter name: value"
+        /// line. Terminals receive this text in the fault, so it keeps the .NET Framework form.
+        /// </summary>
+        private static string FaultText(Exception ex)
+        {
+#if NETFRAMEWORK
+            return ex.Message;
+#else
+            var range = ex as ArgumentOutOfRangeException;
+            var suffix = range == null || range.ParamName == null ? null : " (Parameter '" + range.ParamName + "')";
+            var at = suffix == null ? -1 : ex.Message.IndexOf(suffix, StringComparison.Ordinal);
+            if (at < 0)
+            {
+                return ex.Message;
+            }
+
+            return ex.Message.Substring(0, at) + Environment.NewLine + "Parameter name: " + range.ParamName + ex.Message.Substring(at + suffix.Length);
+#endif
         }
 
         private static FaultException<DeviceFault> Fault(string message)

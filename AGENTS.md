@@ -15,14 +15,15 @@ The cycle of each station is **configuration, not code**: `config/stations/base/
 | `src/StationTerminal.Workflow/` | Config loading and validation, the cycle runner and activity handlers, simulation and replay, the Mermaid generator (net462 and net8.0) | Yes |
 | `src/StationTerminal.WorkflowServer/` | Hosts the cycle on Windows Workflow Foundation and serves production data to terminals over WCF (net462) | Yes |
 | `src/StationTerminal.Terminal/` | The WPF operator terminal (net462) | Yes |
-| `src/StationTerminal.Contracts/` | WCF contracts between terminal, workflow server and device server (net462) | Yes, but keep them backward compatible |
+| `src/StationTerminal.Contracts/` | WCF contracts between terminal, workflow server and device server (net462 and net8.0) | Yes, but keep them backward compatible |
 | `src/StationTerminal.Common/` | Work order, production records, `IProductionRepository` (net462 and net8.0) | Yes |
-| `src/StationTerminal.DeviceServer/` | **PLC layer**: device server and simulated PLC (Modbus coils, discrete inputs, registers) | **No, protected** |
+| `src/StationTerminal.DeviceServer/` | **PLC layer**: device server and simulated PLC (Modbus coils, discrete inputs, registers); net462 on WCF, net8.0 on CoreWCF | **No, protected** |
 | `src/StationTerminal.Data/` | **Database layer**: SQL Server repository (ADO.NET) and `Sql/schema.sql` | **No, protected** |
 | `tools/StationTerminal.StationCheck/` | `stationcheck`: validates the config (plant overlays included), replays simulated cycles, draws Mermaid diagrams, exports the configuration one plant runs (net8.0) | Yes |
+| `tools/StationTerminal.Net8Readiness/` | `net8readiness`: reports each project's blockers to .NET 8, effort and a suggested order; rules in `rules.json` (net8.0) | Yes |
 | `tests/StationTerminal.Workflow.Tests/` | Config, validation, runner, replay and diagram tests (net8.0, run anywhere) | Yes |
 | `tests/StationTerminal.Server.Tests/` | Simulated PLC, WCF, Workflow Foundation and SQL Server tests (net462, Windows only) | Yes |
-| `tests/StationTerminal.DeviceServer.BehaviorTests/` | Black-box tests of the device server: start the real server process with fixture stations and check every answer and fault over net.tcp, once per server build (Windows only) | Yes, but only to add cases: they pin today's behavior |
+| `tests/StationTerminal.DeviceServer.BehaviorTests/` | Black-box tests of the device server: start the real server process with fixture stations and check every answer and fault over net.tcp, for each client build (net462, net8.0) against each server build (`DeviceServerTargetFrameworks`); net462 builds run on Windows only | Yes, but only to add cases: they pin today's behavior |
 
 ## Protected paths
 
@@ -64,6 +65,7 @@ Use the .NET 8 SDK (`global.json`). The net462 projects build on Linux and macOS
 dotnet build StationTerminal.sln                                        # whole solution, WPF included
 dotnet run --project tools/StationTerminal.StationCheck -- validate --replay
 dotnet run --project tools/StationTerminal.StationCheck -- mermaid OP9000
+dotnet run --project tools/StationTerminal.Net8Readiness -- . --out net8-readiness.md   # .NET 8 readiness report for any folder of C# projects
 ```
 
 On Windows:
@@ -74,7 +76,7 @@ src\StationTerminal.Terminal\bin\Debug\net462\StationTerminal.Terminal.exe --scr
 src\StationTerminal.WorkflowServer\bin\Debug\net462\StationTerminal.WorkflowServer.exe --replay        # same replay on Workflow Foundation
 ```
 
-With servers: start `StationTerminal.DeviceServer.exe` (net.tcp port 8701) and `StationTerminal.WorkflowServer.exe [--sql <connection string>]` (port 8702), then the terminal with `--server localhost --worker B-1001`.
+With servers: start `StationTerminal.DeviceServer.exe` (net.tcp port 8701; `src\StationTerminal.DeviceServer\bin\Debug\net8.0\` for the .NET 8 build, which needs the ASP.NET Core 8 runtime) and `StationTerminal.WorkflowServer.exe [--sql <connection string>]` (port 8702), then the terminal with `--server localhost --worker B-1001`.
 
 ## Tests
 

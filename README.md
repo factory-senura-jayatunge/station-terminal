@@ -72,14 +72,15 @@ An unknown activity type, an unknown or missing parameter, a value out of range,
 | `src/StationTerminal.Terminal` | net462, WPF | Operator terminal |
 | `src/StationTerminal.Workflow` | net462, net8.0 | Config and validation, cycle runner, activity handlers, simulation, Mermaid |
 | `src/StationTerminal.WorkflowServer` | net462 | Runs the cycle on Windows Workflow Foundation; WCF terminal service |
-| `src/StationTerminal.DeviceServer` | net462 | Device server with a simulated Modbus PLC (protected) |
+| `src/StationTerminal.DeviceServer` | net462, net8.0 | Device server with a simulated Modbus PLC (protected); net8.0 serves the same net.tcp contract on CoreWCF |
 | `src/StationTerminal.Data` | net462 | SQL Server repository, ADO.NET (protected) |
-| `src/StationTerminal.Contracts` | net462 | WCF contracts |
+| `src/StationTerminal.Contracts` | net462, net8.0 | WCF contracts |
 | `src/StationTerminal.Common` | net462, net8.0 | Shared model and interfaces |
 | `tools/StationTerminal.StationCheck` | net8.0 | `stationcheck` validation and diagram tool |
+| `tools/StationTerminal.Net8Readiness` | net8.0 | `net8readiness`: what blocks each project from .NET 8, effort and order |
 | `tests/StationTerminal.Workflow.Tests` | net8.0 | Tests that run on any OS |
 | `tests/StationTerminal.Server.Tests` | net462 | PLC, WCF, Workflow Foundation and SQL Server tests (Windows) |
-| `tests/StationTerminal.DeviceServer.BehaviorTests` | net462 | Black-box tests that pin the device server's behavior over net.tcp (Windows) |
+| `tests/StationTerminal.DeviceServer.BehaviorTests` | net462, net8.0 | Black-box tests that pin the device server's behavior over net.tcp, for each client and server build |
 
 ## Build, run, test
 

@@ -1,12 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- WCF service contracts between the terminal and the servers. -->
+  <!-- WCF service contracts between the terminal and the servers. net462 for the terminal and the
+       workflow server, net8.0 for the device server on CoreWCF; the wire contract is the same. -->
   <PropertyGroup>
-    <TargetFramework>net462</TargetFramework>
+    <TargetFrameworks>net462;net8.0</TargetFrameworks>
     <RootNamespace>StationTerminal.Contracts</RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="System.ServiceModel.Primitives" Version="8.1.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StationTerminal.Common\StationTerminal.Common.csproj" />

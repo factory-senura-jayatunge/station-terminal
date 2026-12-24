@@ -1,0 +1,45 @@
+{
+  "workplace": "TS1000",
+  "description": "Device server behavior test: release handshake and a measured value",
+  "revision": 1,
+  "plcTags": {
+    "Stop": "coil:100",
+    "Release": "coil:101",
+    "ReleaseAck": "discrete:101",
+    "Torque": "input:200"
+  },
+  "activities": [
+    {
+      "id": "scan-order",
+      "type": "ScanWorkOrder",
+      "parameters": {
+        "barcodePattern": "^WO[0-9]{8}$"
+      }
+    },
+    {
+      "id": "downtime",
+      "type": "DowntimeHandling",
+      "parameters": {
+        "stopTag": "Stop"
+      }
+    },
+    {
+      "id": "torque",
+      "type": "CheckPlcValue",
+      "parameters": {
+        "tag": "Torque",
+        "min": 18,
+        "max": 24,
+        "unit": "Nm"
+      }
+    },
+    {
+      "id": "release",
+      "type": "ReleasePart",
+      "parameters": {
+        "releaseTag": "Release",
+        "ackTag": "ReleaseAck"
+      }
+    }
+  ]
+}

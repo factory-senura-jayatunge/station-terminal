@@ -23,6 +23,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StationTerminal.Workflow.Te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StationTerminal.StationCheck", "tools\StationTerminal.StationCheck\StationTerminal.StationCheck.csproj", "{08CC773D-06CC-4AD6-A3FE-19CFDA5CEB51}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StationTerminal.DeviceServer.BehaviorTests", "tests\StationTerminal.DeviceServer.BehaviorTests\StationTerminal.DeviceServer.BehaviorTests.csproj", "{DE177859-9441-4B64-80E9-1C1FDF54088C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -72,5 +74,9 @@ Global
 		{08CC773D-06CC-4AD6-A3FE-19CFDA5CEB51}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{08CC773D-06CC-4AD6-A3FE-19CFDA5CEB51}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{08CC773D-06CC-4AD6-A3FE-19CFDA5CEB51}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DE177859-9441-4B64-80E9-1C1FDF54088C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DE177859-9441-4B64-80E9-1C1FDF54088C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DE177859-9441-4B64-80E9-1C1FDF54088C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DE177859-9441-4B64-80E9-1C1FDF54088C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

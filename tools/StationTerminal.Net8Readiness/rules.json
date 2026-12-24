@@ -1,0 +1,202 @@
+[
+  // Rules for net8readiness. Each rule adds its points once per project. Severity: Blocker (no .NET 8
+  // equivalent; needs a replacement), Work (a known change), Info (works, but check it).
+  // Add rules for your own libraries here, for example a binary reference that has no .NET 8 build.
+  {
+    "id": "legacy-project",
+    "title": "Old-style project file",
+    "severity": "Work",
+    "points": 1,
+    "check": "legacy-project",
+    "advice": "Convert to an SDK-style project first (by hand or with the try-convert tool); only SDK-style projects can target net462 and net8.0 side by side."
+  },
+  {
+    "id": "packages-config",
+    "title": "packages.config",
+    "severity": "Work",
+    "points": 1,
+    "check": "packages-config",
+    "advice": "Migrate to PackageReference, then check that each package has a .NET 8 or .NET Standard 2.0 build."
+  },
+  {
+    "id": "binary-reference",
+    "title": "Assemblies referenced by file",
+    "severity": "Work",
+    "points": 2,
+    "check": "binary-reference",
+    "advice": "Third-party or in-house DLLs referenced by path. Each needs a .NET 8 or .NET Standard 2.0 build from its vendor or owning team; list them and ask before planning the project."
+  },
+  {
+    "id": "workflow-foundation",
+    "title": "Windows Workflow Foundation",
+    "severity": "Blocker",
+    "points": 10,
+    "references": ["System.Activities", "System.Activities.*", "System.Workflow.*", "System.ServiceModel.Activities"],
+    "source": ["^\\s*using\\s+System\\.Activities\\b", "^\\s*using\\s+System\\.Workflow\\.", "schemas\\.microsoft\\.com/netfx/2009/xaml/activities"],
+    "sourceFiles": ["*.cs", "*.xaml", "*.xamlx"],
+    "advice": "Microsoft has no .NET 8 version. Either run the workflows on CoreWF (an open-source port of the WF runtime: no designer rehosting, no WorkflowServiceHost, persistence needs rework) or turn the activities into plain C# behind the same interface, proven by replaying recorded cycles on both. Keep the project on .NET Framework until then."
+  },
+  {
+    "id": "wcf-service-host",
+    "title": "WCF service hosting",
+    "severity": "Work",
+    "points": 4,
+    "references": ["System.ServiceModel.Activation", "System.ServiceModel.Web"],
+    "source": ["\\bnew\\s+ServiceHost\\b", "\\bServiceHostFactory\\b", "\\bWebServiceHost\\b"],
+    "advice": "Host the same contracts on CoreWCF: net.tcp and HTTP/SOAP clients on .NET Framework keep working unchanged. Move to gRPC only when every client moves too. Pin the service's behavior with black-box tests before the move."
+  },
+  {
+    "id": "wcf-config",
+    "title": "WCF settings in .config files",
+    "severity": "Work",
+    "points": 2,
+    "source": ["<system\\.serviceModel>"],
+    "sourceFiles": ["*.config"],
+    "advice": ".NET 8 does not read <system.serviceModel>. Move bindings and endpoints into code (or CoreWCF's configuration support) and test each binding."
+  },
+  {
+    "id": "wcf-client",
+    "title": "WCF client",
+    "severity": "Work",
+    "points": 1,
+    "source": ["\\bChannelFactory<", "\\bClientBase<", "\\bDuplexChannelFactory<"],
+    "advice": "Use the System.ServiceModel.* 8.x client packages (Primitives, NetTcp, Http). Client endpoints come from code, not app.config."
+  },
+  {
+    "id": "wcf-contracts",
+    "title": "WCF contracts",
+    "severity": "Info",
+    "points": 1,
+    "source": ["\\[ServiceContract\\b"],
+    "advice": "Reference System.ServiceModel.Primitives on .NET 8. One contract assembly can target net462 and net8.0 and serve WCF, CoreWCF and both kinds of client."
+  },
+  {
+    "id": "remoting",
+    "title": ".NET Remoting",
+    "severity": "Blocker",
+    "points": 8,
+    "references": ["System.Runtime.Remoting"],
+    "source": ["^\\s*using\\s+System\\.Runtime\\.Remoting\\b", "\\bRemotingConfiguration\\b"],
+    "advice": "Not available on .NET 8. Replace with CoreWCF, gRPC or a named-pipe RPC library."
+  },
+  {
+    "id": "app-domains",
+    "title": "Extra AppDomains",
+    "severity": "Blocker",
+    "points": 5,
+    "source": ["\\bAppDomain\\.CreateDomain\\b", "\\bAppDomainSetup\\b"],
+    "advice": "Not available on .NET 8. Use AssemblyLoadContext to load plug-ins, or separate processes for isolation."
+  },
+  {
+    "id": "asp-net",
+    "title": "ASP.NET on System.Web",
+    "severity": "Blocker",
+    "points": 10,
+    "references": ["System.Web.Mvc", "System.Web.Http", "System.Web.Services"],
+    "source": ["^\\s*using\\s+System\\.Web\\.(Mvc|Http|UI|Services)\\b", "\\bHttpContext\\.Current\\b"],
+    "advice": "Port to ASP.NET Core, page by page behind a proxy if needed (System.Web adapters)."
+  },
+  {
+    "id": "owin",
+    "title": "OWIN self-hosting",
+    "severity": "Work",
+    "points": 3,
+    "packages": ["Microsoft.Owin*", "Owin"],
+    "advice": "Move the HTTP endpoints to ASP.NET Core (Kestrel) in the same process."
+  },
+  {
+    "id": "msmq",
+    "title": "MSMQ (System.Messaging)",
+    "severity": "Blocker",
+    "points": 6,
+    "references": ["System.Messaging"],
+    "source": ["^\\s*using\\s+System\\.Messaging\\b"],
+    "advice": "Not available on .NET 8. Use a community MSMQ client package or move to another broker."
+  },
+  {
+    "id": "enterprise-services",
+    "title": "COM+ (System.EnterpriseServices)",
+    "severity": "Blocker",
+    "points": 6,
+    "references": ["System.EnterpriseServices"],
+    "source": ["^\\s*using\\s+System\\.EnterpriseServices\\b"],
+    "advice": "Not available on .NET 8. Replace COM+ transactions and object pooling."
+  },
+  {
+    "id": "binary-formatter",
+    "title": "BinaryFormatter and similar serializers",
+    "severity": "Work",
+    "points": 3,
+    "source": ["\\bBinaryFormatter\\b", "\\bNetDataContractSerializer\\b", "\\bSoapFormatter\\b"],
+    "advice": "BinaryFormatter is off by default in .NET 8 and removed in .NET 9; NetDataContractSerializer and SoapFormatter do not exist. Switch to DataContractSerializer or System.Text.Json and check that stored data still reads."
+  },
+  {
+    "id": "sql-client",
+    "title": "System.Data.SqlClient",
+    "severity": "Work",
+    "points": 2,
+    "source": ["^\\s*using\\s+System\\.Data\\.SqlClient\\b"],
+    "advice": "Move to Microsoft.Data.SqlClient. Version 4 and later encrypt by default (Encrypt=true), so connection strings for servers without a trusted certificate need TrustServerCertificate=true or a certificate. Rerun the SQL Server tests."
+  },
+  {
+    "id": "transaction-scope",
+    "title": "TransactionScope",
+    "severity": "Info",
+    "points": 1,
+    "source": ["\\bnew\\s+TransactionScope\\b"],
+    "advice": "Local transactions work. A scope that spans two connections escalates to MSDTC, which .NET 8 supports only on Windows and only with TransactionManager.ImplicitDistributedTransactions = true."
+  },
+  {
+    "id": "wpf",
+    "title": "WPF",
+    "severity": "Work",
+    "points": 2,
+    "properties": ["UseWPF"],
+    "references": ["PresentationFramework", "PresentationCore", "WindowsBase", "System.Xaml"],
+    "advice": "Supported on net8.0-windows (UseWPF). Every UI control library needs a .NET 8 build. Compare the screens before and after (screenshot tours)."
+  },
+  {
+    "id": "windows-forms",
+    "title": "Windows Forms",
+    "severity": "Work",
+    "points": 2,
+    "properties": ["UseWindowsForms"],
+    "references": ["System.Windows.Forms"],
+    "advice": "Supported on net8.0-windows (UseWindowsForms). The default font and high-DPI behavior changed; compare the screens."
+  },
+  {
+    "id": "windows-service",
+    "title": "Windows service",
+    "severity": "Work",
+    "points": 2,
+    "references": ["System.ServiceProcess"],
+    "source": [":\\s*ServiceBase\\b"],
+    "advice": "Use Microsoft.Extensions.Hosting.WindowsServices (or the System.ServiceProcess.ServiceController package) and reinstall the service with the new executable."
+  },
+  {
+    "id": "configuration-manager",
+    "title": "app.config settings",
+    "severity": "Info",
+    "points": 1,
+    "references": ["System.Configuration"],
+    "source": ["\\bConfigurationManager\\.(AppSettings|ConnectionStrings|GetSection)\\b"],
+    "advice": "Add the System.Configuration.ConfigurationManager package; an executable's app.config keeps working."
+  },
+  {
+    "id": "windows-only-apis",
+    "title": "Windows-only APIs",
+    "severity": "Info",
+    "points": 1,
+    "references": ["System.Management", "System.Drawing"],
+    "source": ["\\bRegistry\\.(LocalMachine|CurrentUser)\\b", "\\bEventLog\\.WriteEntry\\b", "\\bnew\\s+PerformanceCounter\\b", "^\\s*using\\s+System\\.Management\\b", "\\bWindowsIdentity\\b"],
+    "advice": "Available on .NET 8 for Windows through packages (System.Diagnostics.EventLog, System.Management, System.Drawing.Common, ...). Target net8.0-windows."
+  },
+  {
+    "id": "com-interop",
+    "title": "COM interop",
+    "severity": "Info",
+    "points": 1,
+    "source": ["\\[ComImport\\b", "\\bType\\.GetTypeFromProgID\\b", "\\bMarshal\\.GetActiveObject\\b"],
+    "advice": "Works on .NET 8 on Windows, but Marshal.GetActiveObject does not exist and COMReference items need pre-generated interop assemblies to build with the dotnet CLI."
+  }
+]

@@ -19,5 +19,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\StationTerminal.Workflow\StationTerminal.Workflow.csproj" />
     <ProjectReference Include="..\..\tools\StationTerminal.StationCheck\StationTerminal.StationCheck.csproj" />
+    <ProjectReference Include="..\..\tools\StationTerminal.Net8Readiness\StationTerminal.Net8Readiness.csproj" />
   </ItemGroup>
 </Project>

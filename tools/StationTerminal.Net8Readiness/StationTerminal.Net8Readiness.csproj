@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- net8readiness: reads every C# project under a folder and reports what blocks each one from
+       .NET 8, the effort, and an order that follows project references. The rules are data
+       (rules.json), so they can be extended for another codebase without changing code. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>net8readiness</AssemblyName>
+    <RootNamespace>StationTerminal.Net8Readiness</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="rules.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

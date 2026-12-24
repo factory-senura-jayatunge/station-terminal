@@ -2,7 +2,7 @@
   "workplace": "OP9000",
   "description": "Front seat left, final assembly",
   "line": "Front seats, line 1",
-  "revision": 1,
+  "revision": 2,
   "plcTags": {
     "Stop": "coil:100",
     "Release": "coil:101",
@@ -33,6 +33,36 @@
       "parameters": {
         "prompt": "Check the details, then scan Continue",
         "continueCode": "CONTINUE"
+      }
+    },
+    {
+      "id": "visual-check",
+      "type": "VisualCheck",
+      "when": {
+        "partsGroup": [
+          "1563_FSL"
+        ]
+      },
+      "parameters": {
+        "image": "front-seat-left",
+        "gridRows": 8,
+        "gridColumns": 6,
+        "defects": [
+          "01 Stain",
+          "02 Wrinkle",
+          "03 Open seam",
+          "04 Scratch",
+          "05 Wrong cover"
+        ]
+      }
+    },
+    {
+      "id": "release-permission",
+      "type": "CheckWorkerPermission",
+      "title": "Worker permission for release",
+      "parameters": {
+        "permission": "quality-release",
+        "prompt": "Scan your badge to release the seat"
       }
     },
     {

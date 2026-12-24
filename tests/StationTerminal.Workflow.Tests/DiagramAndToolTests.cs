@@ -50,7 +50,7 @@ public class DiagramAndToolTests
         var root = Directory.CreateTempSubdirectory("stationcheck-").FullName;
         try
         {
-            CopyDirectory(Path.Combine(Repo.Root, "config"), Path.Combine(root, "config"));
+            Repo.CopyDirectory(Path.Combine(Repo.Root, "config"), Path.Combine(root, "config"));
             var path = Path.Combine(root, "config", "stations", "base", "OP9000.json");
             File.WriteAllText(path, File.ReadAllText(path).Replace("\"ShowOrderDetail\"", "\"ShowOrderDetails\""));
 
@@ -74,19 +74,5 @@ public class DiagramAndToolTests
         Assert.Equal(0, exit);
         Assert.StartsWith("```mermaid", output.ToString());
         Assert.Contains("Parts group 1563_FSR?", output.ToString());
-    }
-
-    private static void CopyDirectory(string from, string to)
-    {
-        foreach (var dir in Directory.GetDirectories(from, "*", SearchOption.AllDirectories))
-        {
-            Directory.CreateDirectory(dir.Replace(from, to));
-        }
-
-        Directory.CreateDirectory(to);
-        foreach (var file in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
-        {
-            File.Copy(file, file.Replace(from, to));
-        }
     }
 }

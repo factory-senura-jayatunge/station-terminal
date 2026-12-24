@@ -97,15 +97,60 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
-      # Without LocalDB the SQL Server tests are skipped, not failed; the log says which.
+      # LocalDB on the hosted image sometimes says "started" and then fails the first real
+      # connection ("SQL Server process failed to start"). Wait until it answers a query,
+      # restart it and then recreate it if it does not, and keep one connection open so it
+      # cannot stop when idle before the SQL Server tests run.
       - name: Start SQL Server LocalDB
-        continue-on-error: true
-        shell: pwsh
+        shell: powershell
+        timeout-minutes: 10
         run: |
-          sqllocaldb start MSSQLLocalDB
-          if ($LASTEXITCODE -ne 0) { throw 'LocalDB did not start.' }
-          sqllocaldb info MSSQLLocalDB
-          'STATION_TERMINAL_TEST_SQL=Server=(localdb)\MSSQLLocalDB;Integrated Security=true' >> $env:GITHUB_ENV
+          $connectionString = 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;Connect Timeout=15'
+          function Test-LocalDb {
+            try {
+              $connection = New-Object System.Data.SqlClient.SqlConnection $connectionString
+              $connection.Open()
+              $command = $connection.CreateCommand()
+              $command.CommandText = "SELECT CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(32))"
+              $version = $command.ExecuteScalar()
+              $connection.Close()
+              return $version
+            } catch {
+              Write-Host "  no answer yet: $($_.Exception.Message)"
+              return $null
+            }
+          }
+
+          $ready = $null
+          for ($attempt = 1; $attempt -le 4 -and -not $ready; $attempt++) {
+            Write-Host "Starting LocalDB, attempt $attempt of 4"
+            if ($attempt -eq 3) {
+              Write-Host 'Replacing the instance with a fresh one'
+              sqllocaldb stop MSSQLLocalDB -k
+              sqllocaldb delete MSSQLLocalDB
+              sqllocaldb create MSSQLLocalDB
+            } elseif ($attempt -gt 1) {
+              sqllocaldb stop MSSQLLocalDB -k
+            }
+            sqllocaldb start MSSQLLocalDB
+            for ($probe = 1; $probe -le 6 -and -not $ready; $probe++) {
+              $ready = Test-LocalDb
+              if (-not $ready) { Start-Sleep -Seconds 5 }
+            }
+          }
+
+          if (-not $ready) {
+            sqllocaldb info MSSQLLocalDB
+            Write-Host '::error title=SQL Server LocalDB did not start::LocalDB did not answer a query after 4 starts, the last one on a fresh instance. This is the runner, not the code: re-run the unit-tests job.'
+            exit 1
+          }
+          Write-Host "LocalDB answers queries (SQL Server $ready)."
+
+          # Holds a connection until the job ends; LocalDB stops by itself when nobody is connected.
+          $keepAlive = "`$c = New-Object System.Data.SqlClient.SqlConnection '$connectionString'; `$c.Open(); while (`$true) { `$k = `$c.CreateCommand(); `$k.CommandText = 'SELECT 1'; [void]`$k.ExecuteScalar(); Start-Sleep -Seconds 15 }"
+          Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', $keepAlive
+          'STATION_TERMINAL_TEST_SQL=Server=(localdb)\MSSQLLocalDB;Integrated Security=true' | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          exit 0
       # A hung test fails after 5 minutes with a dump instead of running into the job timeout.
       - name: All tests (net8.0 and net462)
         run: dotnet test StationTerminal.sln -c Release --logger "console;verbosity=normal" --blame-hang-timeout 5m

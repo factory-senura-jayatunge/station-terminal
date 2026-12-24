@@ -1,0 +1,7 @@
+{
+  "workplace": "OP9100",
+  "note": "Plant B skips the visual check at OP9100 (its line 3); every other plant keeps the common release with the check.",
+  "remove": [
+    "visual-check"
+  ]
+}

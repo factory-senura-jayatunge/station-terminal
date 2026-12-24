@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Black-box behavior tests for the device server. Each test starts the real server process on a
+       free port, with its own fixture stations, and talks to it over net.tcp the way the operator
+       terminal does. The tests reference no device server code, so the same tests run unchanged
+       against every build of the server listed in DeviceServerTargetFrameworks. Windows only for
+       net462 builds (CI job unit-tests). -->
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <DeviceServerTargetFrameworks>net462</DeviceServerTargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\StationTerminal.Contracts\StationTerminal.Contracts.csproj" />
+    <!-- Built first, never loaded: the tests start its output as a separate process. -->
+    <ProjectReference Include="..\..\src\StationTerminal.DeviceServer\StationTerminal.DeviceServer.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>DeviceServerTargetFrameworks</_Parameter1>
+      <_Parameter2>$(DeviceServerTargetFrameworks)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>Configuration</_Parameter1>
+      <_Parameter2>$(Configuration)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -22,6 +22,7 @@ The cycle of each station is **configuration, not code**: `config/stations/base/
 | `tools/StationTerminal.StationCheck/` | `stationcheck`: validates the config, replays simulated cycles, draws Mermaid diagrams (net8.0) | Yes |
 | `tests/StationTerminal.Workflow.Tests/` | Config, validation, runner, replay and diagram tests (net8.0, run anywhere) | Yes |
 | `tests/StationTerminal.Server.Tests/` | Simulated PLC, WCF, Workflow Foundation and SQL Server tests (net462, Windows only) | Yes |
+| `tests/StationTerminal.DeviceServer.BehaviorTests/` | Black-box tests of the device server: start the real server process with fixture stations and check every answer and fault over net.tcp, once per server build (Windows only) | Yes, but only to add cases: they pin today's behavior |
 
 ## Protected paths
 

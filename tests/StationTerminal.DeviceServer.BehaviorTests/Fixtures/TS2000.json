@@ -1,0 +1,46 @@
+{
+  "workplace": "TS2000",
+  "description": "Device server behavior test: holding register, nested measured value",
+  "revision": 1,
+  "plcTags": {
+    "Stop": "coil:100",
+    "Release": "coil:101",
+    "ReleaseAck": "discrete:101",
+    "Current": "input:300",
+    "Recipe": "holding:40",
+    "RecipeAck": "coil:41"
+  },
+  "activities": [
+    {
+      "id": "scan-order",
+      "type": "ScanWorkOrder",
+      "parameters": {
+        "barcodePattern": "^WO[0-9]{8}$"
+      }
+    },
+    {
+      "id": "heater-test",
+      "type": "Sequence",
+      "activities": [
+        {
+          "id": "current",
+          "type": "CheckPlcValue",
+          "parameters": {
+            "tag": "Current",
+            "min": 1800,
+            "max": 2601,
+            "unit": "mA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "type": "ReleasePart",
+      "parameters": {
+        "releaseTag": "Release",
+        "ackTag": "ReleaseAck"
+      }
+    }
+  ]
+}

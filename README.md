@@ -79,6 +79,7 @@ An unknown activity type, an unknown or missing parameter, a value out of range,
 | `tools/StationTerminal.StationCheck` | net8.0 | `stationcheck` validation and diagram tool |
 | `tests/StationTerminal.Workflow.Tests` | net8.0 | Tests that run on any OS |
 | `tests/StationTerminal.Server.Tests` | net462 | PLC, WCF, Workflow Foundation and SQL Server tests (Windows) |
+| `tests/StationTerminal.DeviceServer.BehaviorTests` | net462 | Black-box tests that pin the device server's behavior over net.tcp (Windows) |
 
 ## Build, run, test
 

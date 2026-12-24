@@ -1,0 +1,24 @@
+{
+  "workplace": "TS3001",
+  "description": "Device server behavior test: invalid, the workplace does not match the file name",
+  "revision": 1,
+  "plcTags": {
+    "Release": "coil:101"
+  },
+  "activities": [
+    {
+      "id": "scan-order",
+      "type": "ScanWorkOrder",
+      "parameters": {
+        "barcodePattern": "^WO[0-9]{8}$"
+      }
+    },
+    {
+      "id": "release",
+      "type": "ReleasePart",
+      "parameters": {
+        "releaseTag": "Release"
+      }
+    }
+  ]
+}
